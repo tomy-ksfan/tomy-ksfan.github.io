@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <title>Toy Car Digital Twin and Kalman filtering | Tomy Fan</title>
+  <meta name="description" content="Track a sudden drop in road friction in a toy car simulation. Compare extended and ensemble Kalman filters, direct measurements and two ways to plan the next move.">
+  <meta name="author" content="Kai-Shiang (Tomy) Fan">
+  <link rel="canonical" href="https://tomy-ksfan.github.io/lab/toy-car/">
+  <link rel="icon" type="image/webp" href="../../files/headshot.webp">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://tomy-ksfan.github.io/lab/toy-car/">
+  <meta property="og:site_name" content="Kai-Shiang (Tomy) Fan">
+  <meta property="og:title" content="How quickly can a car detect a loss of grip?">
+  <meta property="og:description" content="Compare two ways to estimate road friction and vehicle position during a six-second lane-keeping simulation.">
+  <meta property="og:image" content="https://tomy-ksfan.github.io/files/og-card.jpg">
+  <meta property="og:image:alt" content="Kai-Shiang (Tomy) Fan — statistics, machine learning, and Bayesian modeling">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="../../styles.css?v=20261212-twin">
+  <link rel="stylesheet" href="../../research.css?v=20261212-p13">
+  <link rel="stylesheet" href="car.css?v=20261212-car">
+  <script defer src="runs.js?v=20261212-car"></script>
+  <script defer src="car.js?v=20261212-car"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <header class="site-header" id="top">
+    <div class="container header-inner">
+      <a class="site-name" href="../../">Tomy Fan</a>
+      <nav aria-label="Primary navigation">
+        <a href="../../#research" aria-current="page">Research</a>
+        <a href="../../#experience">Experience</a>
+        <a href="../../#work">Work</a>
+        <a href="../../#education">Education</a>
+        <a href="../../#notes">Notes</a>
+        <a href="../../#contact">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container note-page" id="main-content">
+    <article class="note-article car" aria-labelledby="question">
+      <a class="note-back" href="../../#research"><span aria-hidden="true">←</span> Featured research</a>
+      <header class="note-header">
+        <h1 id="question">How quickly can a car detect a loss of grip?</h1>
+        <p class="note-meta">Toy Car Digital Twin · State estimation and control · Simulation</p>
+        <p class="note-deck">Three seconds into a simulated drive, I lowered the road friction coefficient from 0.85 to 0.30. The car had to infer the change from noisy sensor readings. One update later, a Bayesian grid estimated 0.365 and an ensemble Kalman filter estimated 0.542.</p>
+        <nav class="feature-links" aria-label="In this case study">
+          <a href="#experiment">Explore the drop</a>
+          <a href="#results">Compare methods</a>
+          <a href="#control">Compare controllers</a>
+        </nav>
+      </header>
+
+      <div class="note-body">
+        <section id="experiment" aria-labelledby="explore-title">
+          <div class="explore-head">
+            <h2 id="explore-title">Follow the car under rule-based control</h2>
+            <label id="signal-picker" hidden>Track
+              <select id="signal">
+                <option value="mu">Road friction</option>
+                <option value="y">Lateral position</option>
+              </select>
+            </label>
+          </div>
+          <div id="interactive" hidden>
+            <fieldset class="views" aria-label="Estimation method with the same control rule">
+              <label><input type="radio" name="method" value="ekf" checked><span>EKF + grid</span></label>
+              <label><input type="radio" name="method" value="enkf"><span>EnKF</span></label>
+              <label><input type="radio" name="method" value="direct"><span>Direct + grid</span></label>
+            </fieldset>
+            <p id="purpose"></p>
+            <div class="time-row">
+              <label for="timeline" id="time">Simulation step</label>
+              <div class="stepper">
+                <button type="button" id="previous" aria-label="Previous step">−</button>
+                  <button type="button" id="drop">Jump to drop</button>
+                <button type="button" id="next" aria-label="Next step">+</button>
+              </div>
+            </div>
+            <input id="timeline" type="range" min="55" max="70" step="1" value="60" aria-label="Simulation step" aria-controls="statistics plot interpretation">
+            <figure class="car-chart">
+              <dl id="statistics">
+                <div><dt>Simulated</dt><dd id="truth"></dd></div>
+                <div><dt>Estimate</dt><dd id="estimate"></dd></div>
+                <div><dt>Absolute error</dt><dd id="error"></dd></div>
+              </dl>
+              <div class="tools">
+                <div class="graph-key" aria-hidden="true">
+                  <span class="truth">Simulated</span><span class="estimate">Estimate</span><span class="band">95% interval</span>
+                </div>
+                <button class="link" id="zoom" type="button">Show all 120 steps</button>
+              </div>
+              <svg id="plot" width="100%" height="260" role="img" aria-labelledby="plot-title plot-desc">
+                <title id="plot-title"></title>
+                <desc id="plot-desc"></desc>
+                <g id="series"></g><g id="cursor"></g>
+              </svg>
+              <figcaption id="interpretation" aria-live="polite" aria-atomic="true"></figcaption>
+            </figure>
+            <div class="chart-footer">
+              <details id="data-detail">
+                <summary>View step values</summary>
+                <p class="explain">Absolute errors use the five-decimal values below. The three numbers above are rounded separately.</p>
+                <table class="note-table" id="values">
+                  <caption></caption>
+                  <thead><tr><th scope="col">Step</th><th scope="col">Simulated</th><th scope="col">Estimate</th><th scope="col">Lower</th><th scope="col">Upper</th></tr></thead>
+                  <tbody></tbody>
+                </table>
+              </details>
+              <button class="link" type="button" id="share">Copy view link</button>
+              <input type="text" id="share-url" aria-label="Copy this view link" readonly hidden>
+            </div>
+          </div>
+          <div id="static-view">
+            <figure>
+              <img src="drop.svg" alt="At step 60 the friction coefficient drops to 0.30 while the grid estimate is 0.748. The estimate falls to 0.365 at step 61." width="256" height="146">
+              <figcaption>Friction during steps 55–70 in the EKF run. The grid uses a noisy slip reading to estimate road grip.</figcaption>
+            </figure>
+          </div>
+        </section>
+
+        <section id="results" aria-labelledby="results-heading">
+          <h2 id="results-heading">What changed after the drop?</h2>
+          <p>At step 60 the new slip reading was the first clue that grip had changed. Both methods still put friction above 0.74. The grid moved closer to the new value on <a href="?method=ekf&amp;signal=mu&amp;step=61#experiment">step 61</a>. By <a href="?method=enkf&amp;signal=mu&amp;step=62#experiment">step 62</a>, the ensemble estimate was 0.303 and the grid estimate was 0.233.</p>
+          <p>I also checked whether a smaller position error went along with more reliable uncertainty estimates. With the same steering and acceleration rules, the ensemble Kalman filter (EnKF) had slightly lower position error than the extended Kalman filter (EKF). Its 95% interval contained the simulated position on five fewer steps.</p>
+          <table class="note-table" id="estimates">
+            <caption>One 120-step run per method · Same control rule</caption>
+            <thead><tr><th scope="col">Estimator</th><th scope="col">Position<br>RMSE (m)</th><th scope="col">Position<br>inside 95%</th><th scope="col">Friction<br>RMSE</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><a href="?method=direct&amp;signal=y&amp;step=60&amp;range=all#experiment">Direct + grid</a></th><td>0.1458</td><td>115/120</td><td>0.0743</td></tr>
+              <tr><th scope="row"><a href="?method=ekf&amp;signal=y&amp;step=60&amp;range=all#experiment">EKF + grid</a></th><td>0.0961</td><td>110/120</td><td>0.0743</td></tr>
+              <tr><th scope="row"><a href="?method=enkf&amp;signal=y&amp;step=60&amp;range=all#experiment">EnKF</a></th><td>0.0944</td><td>105/120</td><td>0.0902</td></tr>
+            </tbody>
+          </table>
+          <p class="explain">Root mean squared error (RMSE) measures the gap between each updated estimate and the simulated value at that step. The position column counts how often the nominal 95% interval included the simulated position. The 120 steps are successive observations in one run.</p>
+          <details class="note-detail">
+            <summary>How does each method use the sensors?</summary>
+            <p><strong>Direct + grid</strong> uses the noisy readings of lateral position, heading error and speed directly. A Bayesian filter uses an acceleration-dependent slip reading to update the probabilities of eight possible friction values.</p>
+            <p><strong>EKF + grid</strong> uses the motion model to predict position, heading error and speed, then corrects them with sensor readings. A separate Bayesian grid estimates friction. The two grid methods received the same slip readings and acceleration inputs in this run, so they give the same friction estimates.</p>
+            <p><strong>EnKF</strong> updates 100 possible versions of the vehicle state together. Each member includes position, heading error, speed and friction. Correlations between them let one sensor reading inform more than one quantity.</p>
+          </details>
+          <details class="note-detail">
+            <summary>How did I form the 95% intervals?</summary>
+            <p>For position, the direct method uses the measurement standard deviation and the EKF uses the updated state standard deviation. Both extend 1.96 standard deviations on either side of the estimate. For friction, the grid uses the 2.5th and 97.5th percentiles of its updated probability distribution. For both quantities, the EnKF uses the corresponding percentiles of the updated ensemble.</p>
+            <p>These intervals describe the state after the current reading. I counted a value on either endpoint as inside the interval.</p>
+          </details>
+        </section>
+
+        <section id="control" aria-labelledby="control-heading">
+          <h2 id="control-heading">What changed when the car planned ahead?</h2>
+          <p>I compared a fixed control rule with model predictive control (MPC). At each step, MPC evaluated the next three moves, took the first one and planned again after the next reading.</p>
+          <p>With the EKF and friction grid, planning reduced mean cost from 12.21 to 8.06. The car also spent four steps outside the lane, compared with zero under the rule. Looking at cost alone would hide those departures.</p>
+          <table class="note-table" id="controllers">
+            <caption>One six-second simulation per pairing · Lower cost is better</caption>
+            <thead><tr><th scope="col">Estimator</th><th scope="col">Controller</th><th scope="col">Mean cost</th><th scope="col">Steps outside lane</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Direct + grid</th><td>Rule</td><td>12.52</td><td>0</td></tr>
+              <tr><th scope="row">EKF + grid</th><td>Rule</td><td>12.21</td><td>0</td></tr>
+              <tr><th scope="row">EKF + grid</th><td>Grid MPC</td><td>8.06</td><td>4</td></tr>
+              <tr><th scope="row">EnKF</th><td>Rule</td><td>12.25</td><td>0</td></tr>
+              <tr><th scope="row">EnKF</th><td>Ensemble MPC (λ = 0)</td><td>3.43</td><td>0</td></tr>
+              <tr><th scope="row">EnKF</th><td>Ensemble MPC (λ = 1)</td><td>1.84</td><td>0</td></tr>
+            </tbody>
+          </table>
+          <p class="explain">Cost combines lane position, heading, speed, control effort and penalties for approaching or crossing the lane boundary. A step counts as outside when the simulated position is more than 1 m from the center. The four outside steps occurred across two departures.</p>
+          <details class="note-detail">
+            <summary>What do the two MPC settings mean?</summary>
+            <p>Grid MPC averages cost over possible friction values. Ensemble MPC evaluates actions across the ensemble. With λ = 0 it uses mean cost. With λ = 1 it adds one standard deviation of cost at each planning step. Both are evaluated with the same realized cost function.</p>
+            <p>Switching from grid MPC to ensemble MPC also changes the state estimator in this comparison. The cost difference reflects the whole pairing.</p>
+          </details>
+          <aside class="note-sources" aria-labelledby="scope-title">
+            <h2 id="scope-title">Simulation scope and data</h2>
+            <p>I used the same random seed and friction change for all six pairings. Each controller acts on its own estimates, so the simulated paths can differ. The comparisons cover one scenario and one seed. They do not establish a general ranking or performance on real roads.</p>
+            <p><a href="comparison.csv" download>Download the six summaries (CSV)</a> · <a href="export_runs.py" download>View the export code (Python)</a></p>
+          </aside>
+        </section>
+      </div>
+      <nav class="note-end case-links" aria-label="More research">
+        <a href="../../#research"><span aria-hidden="true">←</span> Back to featured research</a>
+        <a href="../digital-twin/">How sensor readings change a digital twin <span aria-hidden="true">→</span></a>
+      </nav>
+    </article>
+  </main>
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>© 2026 Kai-Shiang (Tomy) Fan</p>
+      <a href="#top">Back to top</a>
+    </div>
+  </footer>
+</body>
+</html>

@@ -10,7 +10,7 @@ Source for [tomy-ksfan.github.io](https://tomy-ksfan.github.io/), a responsive a
 - `files/` — optimized portrait and social sharing image
 - `lab/matrix-completion/` — research case, teaching simulation, aggregate results and their offline generators
 - `lab/digital-twin/` — interactive 3D forging simulation, innovation diagnostics, plan comparison and Kalman teaching example
-- `lab/vehicle-forecasting/` — vehicle sensor forecasts, interval coverage and model comparisons from a simulation pilot
+- `lab/toy-car/` — friction and position estimates, uncertainty intervals and controller comparisons for a simulated car
 - `notes/linear-regression/` — introductory note and its example figures
 
 ## Local preview
@@ -83,20 +83,20 @@ python3 -B lab/digital-twin/export_viewer.py "/path/to/recovered-run" --check
 
 Omit `--check` to rebuild the files from this archive. Recheck the static example and captions before changing the source run. Keep research inputs, models, action vectors, full-precision coordinates and internal paths outside the website.
 
-## Vehicle forecasting
+## Toy Car Digital Twin
 
-Explore [coverage across the test set](http://127.0.0.1:4173/lab/vehicle-forecasting/#experiment), [one forecast](http://127.0.0.1:4173/lab/vehicle-forecasting/?view=interval&sensor=lateral_position&step=20#experiment) or [all four sensors together](http://127.0.0.1:4173/lab/vehicle-forecasting/?view=models&sensor=overall&step=20#experiment). Click the plot, move the slider or use the step buttons. “Copy view link” records the view, sensor and step. The table below the plot lists all 32 horizons. Without JavaScript the six original lateral position checkpoints and downloads remain available.
+The [interactive chart](http://127.0.0.1:4173/lab/toy-car/#experiment) replays three rule-controlled runs from the modular Toy Car Digital Twin simulation. Each has 120 updates, 0.05 seconds apart. The simulator switches the friction coefficient from 0.85 to 0.30 at step 60. The slip observation at that step reflects the new friction. The car motion up to that step used the previous friction.
 
-The pilot used one training seed and held out 64 simulated drives. Forecasts started at steps 16, 40 and 64 on each drive. This gives 192 correlated windows at each horizon from 0.05 to 1.60 seconds. The learned state-space model used 64 draws per window. Each 90% interval covers one sensor at one horizon. Its bounds are the 5th and 95th percentiles of the draws.
+- Select EKF + grid, EnKF or Direct + grid and choose road friction or lateral position. The slider, arrow keys, step buttons and plot select a step. The initial window shows steps 55–70. Expand the plot to see all 120 steps. The table follows the displayed range. “Copy view link” saves the method, signal, step and range. Try [the EnKF at step 62](http://127.0.0.1:4173/lab/toy-car/?method=enkf&signal=mu&step=62&range=drop#experiment).
+- The extended Kalman filter estimates position, heading error and speed. A separate Bayesian grid estimates friction in both the EKF and direct-measurement runs. The ensemble Kalman filter estimates all four quantities jointly with 100 members. The same rule can produce different actions as estimates change. The chart replays recorded runs with matching random seeds, each with its own simulated path.
+- The source is the main friction-drop comparison in `01_toy_car_digital_twin.ipynb` (simulation seed 123, estimator seed 321). Each array in `runs.js` contains the simulated value, updated estimate and two nominal 95% interval endpoints. Each entry is rounded to five decimals. The two signals are lateral position in meters and the dimensionless friction coefficient. No initialization, raw sensor streams, control inputs, filter histories or ensemble members are included.
+- `comparison.csv` has six rows. The keys `direct`, `ekf` and `enkf` refer to the rule controller. The key `grid` is EKF with grid MPC. The keys `mpc0` and `mpc1` use EnKF with ensemble MPC and cost spread penalties of 0 and 1. RMSE and inclusive interval counts use steps 1–120 at original precision. Mean cost is the average realized cost per step. The final column counts steps more than one meter from the lane center. One simulation per pairing cannot establish a general ranking.
 
-- `metrics.csv` contains 128 per-sensor summaries and 32 combined scores. Coverage is a fraction. Mean interval width and RMSE use meters for lateral position, radians for heading error, m/s for speed and m/s² for the slip proxy. Combined MSE uses errors divided by the training standard deviation of each sensor before squaring and averaging.
-- `forecast-data.js` adds one illustration from the first test drive starting at step 16. The readings, forecast means and interval endpoints are rounded to five decimals. The exporter checks all 128 interval classifications after rounding. The other individual windows, controls, model weights and original research files stay outside the site.
-
-Run the first command with the repository alone. It checks the public fields, the example, the CSV, the static table, the homepage chart and model rankings. The second command requires NumPy and the archived pilot directory. It checks the three input file hashes, recomputes all horizons from saved predictions, compares the six reported horizons with the original metrics and verifies both data files byte for byte. Omit `--check` to rebuild them.
+The Node checks run on the public files. The Python exporter requires the original results directory and the standard library. It verifies input hashes and the six summaries, recomputes the three rule-controlled trajectories’ metrics, checks interval membership after rounding and compares both outputs byte for byte. Omit `--check` to regenerate them. Recheck the static tables and the 16 points in `drop.svg` if the simulation changes.
 
 ```sh
-node --experimental-default-type=module --test scripts/vehicle-forecasting.test.js
-python3 -B lab/vehicle-forecasting/export_forecasts.py "/path/to/pilot_01" --check
+node --experimental-default-type=module --test scripts/toy-car.test.js
+python3 -B lab/toy-car/export_runs.py "/path/to/toy_car_digital_twin/results" --check
 ```
 
 ## Adding a research case
@@ -126,4 +126,4 @@ The regression figure uses the five illustrative observations in the article. It
 
 The layout uses the original white, charcoal, and teal palette. The desktop frame is capped at 1120px, homepage text at 670px, and note articles at 760px to reduce side whitespace. Body text is 16px on the homepage and 17px in notes, with 1.8 line spacing for paragraphs. Smaller screens use responsive gutters and retain the larger body text. Copy and spacing refinements were guided by [unslop](https://github.com/heydamir/unslop), created by Damir Sokolovsky ([@heydamir](https://x.com/heydamir)), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
-The vehicle forecast charts were reviewed using the scientific visualization guidance and palette checks from Kassis, T., Agarwal, V., He, Y., Patel, D., & Brueckner, A. M. (2026). [Scientific Agent Skills: A Library of Procedural Knowledge for Research Agents](https://doi.org/10.48550/arXiv.2609.00065).
+The Toy Car charts were reviewed using the scientific visualization guidance and palette checks from Kassis, T., Agarwal, V., He, Y., Patel, D., & Brueckner, A. M. (2026). [Scientific Agent Skills: A Library of Procedural Knowledge for Research Agents](https://doi.org/10.48550/arXiv.2609.00065).

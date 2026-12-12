@@ -1,0 +1,176 @@
+.car {
+  --teal: #195965;
+  --rust: #a3471d;
+  --pale: #ecf4f4;
+  font-variant-numeric: tabular-nums;
+}
+.car [hidden] { display: none; }
+.car h1, .car h2 { text-wrap: balance; }
+.car .feature-links { margin-top: 18px; }
+.car .note-body section { border-top: 1px solid var(--line); padding-top: 26px; }
+.car .note-body h2 { font-size: 23px; }
+.car .note-sources h2 { font-size: 17px; }
+.car .note-body .explain, .car .note-sources p { font-size: 15px; }
+.car .note-detail { border: 0; padding: 0; margin: 15px 0 0; }
+.car .note-detail p { font-size: 16px; }
+.car .note-detail + .note-detail { margin-top: 8px; }
+.car .note-detail[open] summary { margin-bottom: 6px; }
+.car :is(input, button, select, summary):focus-visible {
+  outline: 3px solid #23788a;
+  outline-offset: 3px;
+}
+.car button, .car select {
+  font: inherit;
+  font-size: 15px;
+  color: var(--teal);
+  padding: 5px 11px;
+  border: 1px solid #a4b8bc;
+  border-radius: 4px;
+  background: white;
+  cursor: pointer;
+}
+.car button:hover:not(:disabled), .views input:hover + span { background-color: var(--pale); }
+.car button:disabled { border-color: var(--line); color: #718186; cursor: default; }
+.explore-head, .time-row, .chart-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 14px;
+  flex-wrap: wrap;
+  font-size: 15px;
+}
+.car .explore-head h2 { margin: 0; }
+#signal-picker { display: flex; gap: 12px; align-items: center; color: var(--muted); }
+#signal { min-height: 40px; min-width: 180px; }
+.car .views {
+  display: flex;
+  min-width: 0;
+  margin: 18px 0 0;
+  border: 0;
+  padding: 0;
+}
+.views label { flex: 1; position: relative; }
+.views input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; margin: 0; }
+.views span {
+  display: grid;
+  place-items: center;
+  min-height: 46px;
+  color: var(--muted);
+  border-bottom: 2px solid var(--line);
+  font-size: 16px;
+  font-weight: 500;
+}
+.views input:checked + span { color: var(--teal); border-bottom: 3px solid var(--teal); background: #f1f7f7; font-weight: 600; }
+.views input:focus-visible + span { outline: 3px solid #23788a; outline-offset: -3px; }
+#purpose { font-size: 16px; line-height: 1.65; margin-block: 14px; }
+#static-view figure { margin: 20px 0; }
+#static-view img { margin-inline: auto; }
+#static-view figcaption { font-size: 15px; margin-top: 10px; color: var(--muted); }
+.time-row label { font-weight: 500; }
+.stepper { display: flex; align-items: center; gap: 5px; }
+.stepper button { padding: 0; min-width: 38px; min-height: 38px; font-size: 19px; line-height: 1; }
+#drop { padding: 0 12px; font-size: 14px; }
+#time { color: var(--teal); font-weight: 600; }
+#timeline { display: block; width: 100%; height: 34px; accent-color: var(--teal); margin: 0 0 6px; cursor: pointer; }
+.car-chart { margin: 0; }
+#statistics { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); background: #f3f7f7; padding: 13px 0; }
+#statistics div { padding: 0 18px; }
+#statistics div + div { border-left: 1px solid #cedbde; }
+#statistics dt { font-size: 14px; line-height: 1.45; color: #4c6067; }
+#statistics dd { font-weight: 500; font-size: 23px; line-height: 1.35; margin-top: 4px; color: var(--teal); }
+#statistics small { font-size: 0.75em; font-weight: 400; }
+.tools { display: flex; gap: 4px 12px; flex-wrap: wrap; justify-content: space-between; align-items: center; margin-top: 12px; }
+.graph-key { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 24px; font-size: 14px; line-height: 1.5; }
+.graph-key span { display: inline-flex; align-items: center; gap: 7px; }
+.graph-key span::before { display: block; content: ""; width: 21px; border-top: 3px solid; }
+.graph-key .truth::before { border-top-style: dashed; }
+.graph-key .band::before { height: 12px; background: #d7ebea; border: 1px solid #508587; }
+.car .estimate { color: var(--teal); }
+.car .truth { color: var(--rust); }
+#plot { display: block; margin: 3px 0 0; overflow: visible; cursor: crosshair; touch-action: pan-y pinch-zoom; }
+#plot text { fill: var(--muted); font: 13px var(--sans); }
+#plot .grid { stroke: var(--line); }
+#plot .curve { fill: none; stroke: currentColor; stroke-width: 2.25; stroke-linejoin: round; }
+#plot .curve.truth { stroke-dasharray: 6 4; }
+#plot .guide { stroke: var(--text); stroke-width: 1.2; stroke-dasharray: 3 3; }
+#plot .ribbon { fill: #d7ebea; fill-opacity: .8; }
+#plot .edge { stroke: #649093; fill: none; }
+#plot .point { fill: currentColor; stroke: white; stroke-width: 1; }
+#plot .active { stroke-width: 1.65; }
+#plot .event { fill: var(--rust); font-weight: 500; }
+#interpretation { margin-top: 14px; color: var(--text); font-size: 16px; line-height: 1.65; }
+.chart-footer { align-items: baseline; margin-top: 8px; }
+.chart-footer summary { color: var(--accent); cursor: pointer; }
+.chart-footer details[open] { width: 100%; }
+.car button.link { font-size: 14px; border: 0; padding-inline: 0; text-decoration: underline; text-underline-offset: 4px; }
+#share-url { width: 100%; padding: 8px; color: var(--text); font: inherit; }
+.car .note-table { margin: 14px 0; }
+.car .note-table caption { font-size: 14px; line-height: 1.5; }
+.car .note-table tr[aria-current] > * { font-weight: 600; color: var(--teal); background: var(--pale); }
+.car .note-table th:first-child { text-align: left; }
+@media (max-width: 610px) {
+  .car .note-header { margin-bottom: 24px; }
+  .car .note-body section { padding-top: 21px; }
+  .car .note-body h2 { font-size: 21px; }
+  .car .note-sources h2 { font-size: 17px; }
+  .car .feature-links { gap: 4px 16px; }
+  .car .views { margin-top: 10px; }
+  .views span { font-size: 14px; line-height: 1.3; text-align: center; }
+  #signal-picker { width: 100%; margin-top: 5px; justify-content: space-between; }
+  #signal { font-size: 16px; }
+  #purpose, #interpretation { font-size: 15px; }
+  .time-row { font-size: 14px; gap: 3px; }
+  .stepper button { min-width: 35px; }
+  #drop { padding: 0 7px; }
+  .stepper { gap: 3px; }
+  .car .tools { margin-top: 10px; gap: 3px 6px; }
+  .tools .link { font-size: 13px; }
+  #statistics { padding: 10px 0; }
+  #statistics div { padding: 0 7px; }
+  #statistics dt { font-size: 13px; }
+  #statistics dd { font-size: 18px; }
+  .graph-key { gap: 5px 12px; font-size: 13px; }
+  .graph-key span { gap: 4px; }
+  .graph-key span::before { width: 15px; }
+  #plot { height: 218px; }
+  #plot text { font-size: 12px; }
+  .car .note-table { font-size: 13px; line-height: 1.5; }
+  .car .note-table tr > * { padding: 9px 3px; }
+  .car .note-table tr > :first-child { padding-left: 0; }
+  .car .note-table tr > :last-child { padding-right: 0; }
+}
+@media (max-width: 410px) {
+  .car .note-table { font-size: 12px; }
+  .car .note-table tr > * { padding: 9px 2px; }
+  #statistics div { padding: 0 5px; }
+  #statistics dt { font-size: 12px; }
+  #statistics dd { font-size: 17px; }
+}
+@media (max-width: 370px) {
+  .graph-key { gap: 5px 10px; font-size: 12px; }
+  .graph-key span::before { width: 13px; }
+  #statistics dt { font-size: 11px; }
+  .note-page { padding-inline: 14px; }
+  .time-row { font-size: 13px; }
+  #drop { font-size: 13px; }
+  .views span { font-size: 13px; }
+  .car .note-table { font-size: 11px; }
+  .chart-footer { gap: 5px; font-size: 14px; }
+  #statistics dd { font-size: 15px; }
+}
+@media (pointer:coarse) {
+  #timeline, .car button, .car select, .chart-footer summary { min-height: 44px; }
+  .stepper button { min-width: 44px; }
+  .stepper { justify-content: space-between; }
+  #drop { min-width: 64px; }
+  .chart-footer summary { line-height: 44px; }
+}
+@media (max-width: 380px) and (pointer: coarse), (max-width: 335px) {
+  .time-row { flex-direction: column; align-items: stretch; }
+}
+@media (forced-colors:active) {
+  .views input:checked + span { outline: 2px solid Highlight; outline-offset: -4px; }
+  #plot .ribbon { fill: none; }
+  #plot .edge { stroke: CanvasText; stroke-dasharray: 3 2; }
+  #plot .curve, #plot .point, #plot .guide { stroke: CanvasText; }
+}
