@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <title>Testing ForgeNet on unseen trajectories | Tomy Fan</title>
+  <meta name="description" content="Compare two ways to split forging simulations into training and test sets. See why I kept each of 1,847 trajectories together when evaluating ForgeNet.">
+  <meta name="author" content="Kai-Shiang (Tomy) Fan">
+  <link rel="canonical" href="https://tomy-ksfan.github.io/work/forgenet/">
+  <link rel="icon" type="image/webp" href="../../files/headshot.webp">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://tomy-ksfan.github.io/work/forgenet/">
+  <meta property="og:site_name" content="Kai-Shiang (Tomy) Fan">
+  <meta property="og:title" content="How do you test ForgeNet on a new forging run?">
+  <meta property="og:description" content="Two splits hold out the same number of steps. Only one tests ForgeNet on a whole new run.">
+  <meta property="og:image" content="https://tomy-ksfan.github.io/files/og-card.jpg">
+  <meta property="og:image:alt" content="Kai-Shiang (Tomy) Fan — statistics, machine learning, and Bayesian modeling">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="../../styles.css?v=20261212-twin">
+  <link rel="stylesheet" href="forgenet.css?v=20261212-split">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <header class="site-header" id="top">
+    <div class="container header-inner">
+      <a class="site-name" href="../../">Tomy Fan</a>
+      <nav aria-label="Primary navigation">
+        <a href="../../#research" aria-current="page">Research</a>
+        <a href="../../#experience">Experience</a>
+        <a href="../../#work">Work</a>
+        <a href="../../#education">Education</a>
+        <a href="../../#notes">Notes</a>
+        <a href="../../#contact">Contact</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container note-page" id="main-content">
+    <article class="note-article forgenet" aria-labelledby="question">
+      <a class="note-back" href="../../#research"><span aria-hidden="true">←</span> Featured research</a>
+      <header class="note-header">
+        <h1 id="question">How do you test ForgeNet on a new forging run?</h1>
+        <p class="note-meta">ForgeNet · Evaluation design · Research in progress</p>
+        <p class="note-deck">ForgeNet predicts how a metal billet will change shape after one hit. A simulated forging run produces a sequence of shapes called a trajectory. To test the model on a new run, I keep the entire test trajectory out of training and validation.</p>
+        <nav class="feature-links" aria-label="In this case study">
+          <a href="#split">Compare the splits</a>
+          <a href="#data">See the dataset</a>
+          <a href="#evidence">Check the code</a>
+        </nav>
+      </header>
+
+      <div class="note-body">
+        <section id="split" aria-labelledby="split-title">
+          <h2 id="split-title">What happens if we split by step?</h2>
+          <p>In the first example, step 2 of run A is in the test set. Its starting shape is the result of step 1, which the model saw during training. Every test step here comes from a familiar run, so a low test error may tell us little about a new run.</p>
+          <figure class="split-example">
+            <div class="split-key">
+              <span><i aria-hidden="true"></i> Train · 20 steps</span>
+              <span><i class="test" aria-hidden="true"></i> Test · 5 steps</span>
+            </div>
+            <div class="split-pair">
+              <div>
+                <table class="split-grid" aria-describedby="step-overlap">
+                  <caption>Split by step</caption>
+                  <thead>
+                    <tr><th scope="col">Run</th><th scope="col">1</th><th scope="col">2</th><th scope="col">3</th><th scope="col">4</th><th scope="col">5</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">A</th><td><span>Train</span></td><td class="test"><span>Test</span></td><td><span>Train</span></td><td><span>Train</span></td><td><span>Train</span></td></tr>
+                    <tr><th scope="row">B</th><td><span>Train</span></td><td><span>Train</span></td><td><span>Train</span></td><td class="test"><span>Test</span></td><td><span>Train</span></td></tr>
+                    <tr><th scope="row">C</th><td class="test"><span>Test</span></td><td><span>Train</span></td><td><span>Train</span></td><td><span>Train</span></td><td><span>Train</span></td></tr>
+                    <tr><th scope="row">D</th><td><span>Train</span></td><td><span>Train</span></td><td><span>Train</span></td><td><span>Train</span></td><td class="test"><span>Test</span></td></tr>
+                    <tr><th scope="row">E</th><td><span>Train</span></td><td><span>Train</span></td><td class="test"><span>Test</span></td><td><span>Train</span></td><td><span>Train</span></td></tr>
+                  </tbody>
+                </table>
+                <p id="step-overlap"><strong>5 of 5</strong> runs appear in both sets.</p>
+              </div>
+              <div>
+                <table class="split-grid" aria-describedby="trajectory-overlap">
+                  <caption>Split by trajectory</caption>
+                  <thead>
+                    <tr><th scope="col">Run</th><th scope="col">1</th><th scope="col">2</th><th scope="col">3</th><th scope="col">4</th><th scope="col">5</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">A</th><td><span>Train</span></td><td><span>Train</span></td><td><span>Train</span></td><td><span>Train</span></td><td><span>Train</span></td></tr>
+                    <tr><th scope="row">B</th><td><span>Train</span></td><td><span>Train</span></td><td><span>Train</span></td><td><span>Train</span></td><td><span>Train</span></td></tr>
+                    <tr><th scope="row">C</th><td><span>Train</span></td><td><span>Train</span></td><td><span>Train</span></td><td><span>Train</span></td><td><span>Train</span></td></tr>
+                    <tr><th scope="row">D</th><td><span>Train</span></td><td><span>Train</span></td><td><span>Train</span></td><td><span>Train</span></td><td><span>Train</span></td></tr>
+                    <tr><th scope="row">E</th><td class="test"><span>Test</span></td><td class="test"><span>Test</span></td><td class="test"><span>Test</span></td><td class="test"><span>Test</span></td><td class="test"><span>Test</span></td></tr>
+                  </tbody>
+                </table>
+                <p id="trajectory-overlap"><strong>0 of 5</strong> runs appear in both sets.</p>
+              </div>
+            </div>
+            <figcaption>Both splits hold out five steps. Only the second holds out a complete run. <span>Illustration only. Validation is omitted for clarity.</span></figcaption>
+          </figure>
+          <details class="note-detail">
+            <summary>What if we want to predict later steps in a run already underway?</summary>
+            <p>I would split the run at a point in time and use only the information available up to that point. To see how errors accumulate over several hits, I would feed each predicted shape into the next step and compare the sequence with the rest of the run.</p>
+          </details>
+        </section>
+
+        <section id="data" aria-labelledby="data-title">
+          <h2 id="data-title">How I split the 1,847 forging runs</h2>
+          <p>I used Python to extract the shapes before and after each hit from JAX-FEM simulations. Each pair forms one transition. Each shape has 1,020 aligned surface points.</p>
+          <table class="note-table">
+            <caption>ForgeNet dataset with the default training configuration</caption>
+            <thead>
+              <tr><th scope="col">Partition</th><th scope="col">Trajectories</th><th scope="col">One-step transitions</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">Training</th><td>1,477</td><td>106,423</td></tr>
+              <tr><th scope="row">Validation</th><td>185</td><td>12,951</td></tr>
+              <tr><th scope="row">Test</th><td>185</td><td>12,926</td></tr>
+            </tbody>
+            <tfoot>
+              <tr><th scope="row">Total</th><td>1,847</td><td>132,300</td></tr>
+            </tfoot>
+          </table>
+          <p>The training code assigns about 80% of the runs to training, 10% to validation and 10% to testing. It always puts the longest trajectory, ID 738, in the test set and shuffles the remaining runs with seed 7. This ensures the test includes a long sequence, though the 185 test runs are no longer a simple random sample.</p>
+          <p>Runs vary in length, so the proportions of transitions differ slightly. Longer runs also carry more weight when we average errors over steps. To give each run equal weight, I would first average the errors within each run and then average across runs.</p>
+        </section>
+
+        <section id="limits" aria-labelledby="limits-title">
+          <h2 id="limits-title">What can the split tell us?</h2>
+          <p>Grouping by trajectory prevents steps from the same run from leaking across sets. To measure how much the choice of split affects prediction error, I would need a comparison on a common set of unseen runs. Performance on a physical press remains an open question.</p>
+          <p>In a separate <a href="../../lab/digital-twin/">digital twin study</a>, I used a slab model to examine how noisy measurements affect the estimated shape after each hit.</p>
+        </section>
+      </div>
+
+      <aside class="note-sources" id="evidence" aria-labelledby="evidence-title">
+        <h2 id="evidence-title">Data and code</h2>
+        <p>The tests check that no trajectory ID appears in more than one set and that each transition is assigned exactly once. The links below point to the same version of the project on GitHub.</p>
+        <ul>
+          <li><a href="https://github.com/tomy-ksfan/Toy-Agility-Forge-DT/blob/16b8da4249675e7e3cb808729018c6a0b67d26ff/README.md#trajectory-safe-split">Dataset and split counts</a></li>
+          <li><a href="https://github.com/tomy-ksfan/Toy-Agility-Forge-DT/blob/16b8da4249675e7e3cb808729018c6a0b67d26ff/dataset.py#L533">Trajectory split implementation</a></li>
+          <li><a href="https://github.com/tomy-ksfan/Toy-Agility-Forge-DT/blob/16b8da4249675e7e3cb808729018c6a0b67d26ff/train_forgenet.py#L153">Training pipeline</a></li>
+          <li><a href="https://github.com/tomy-ksfan/Toy-Agility-Forge-DT/blob/16b8da4249675e7e3cb808729018c6a0b67d26ff/tests/test_dataset.py#L245">Tests for overlap and group counts</a></li>
+        </ul>
+      </aside>
+      <p class="note-end"><a href="../../#research"><span aria-hidden="true">←</span> Back to featured research</a></p>
+    </article>
+  </main>
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>© 2026 Kai-Shiang (Tomy) Fan</p>
+      <a href="#top">Back to top</a>
+    </div>
+  </footer>
+</body>
+</html>

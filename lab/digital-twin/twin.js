@@ -5,6 +5,14 @@
   const get = id => document.getElementById(id);
   const round = get("round"), planRound = get("plan-round"), weight = get("weight");
   const metric = get("metric"), chart = get("history"), surface = get("billet");
+  const nisRound = get("nis-round"), zoom = get("nis-zoom");
+  const sliders = [round, nisRound, planRound];
+  const peak = study.reduce((best, row) => row.projected > best.projected ? row : best);
+  const mean = key => study.reduce((sum, row) => sum + row[key], 0) / study.length;
+  const normalized = study.flatMap(row => [row.projected, row.full]);
+  const sharedScale = {ticks: [1, 3, 5, 7], low: Math.min(...normalized) - 0.35, high: Math.max(...normalized) + 0.35};
+  const fullScale = {ticks: [1, 1.004, 1.008], low: Math.min(...study.map(r => r.full)) - 0.0008,
+    high: Math.max(...study.map(r => r.full)) + 0.0008};
   const rows = document.querySelector(".plan-table tbody").rows;
   const modes = {
     estimate: {
@@ -19,7 +27,7 @@
     },
     nis: {
       lines: [["full", "All coordinates"], ["projected", "52 modes"]],
-      ticks: [1, 2, 4, 6, 8], digits: 3, unit: "",
+      ...sharedScale, digits: 3, unit: "",
       note: "Normalized innovation squared per dimension. A value near 1 is the reference. The average over all coordinates can hide large discrepancies in the 52 directions the filter tracks."
     }
   };
@@ -30,44 +38,60 @@
     return element;
   };
   let current = study[2], timer = null;
-  const xCoord = (i, width) => 44 + (width - 60) * (i - 1) / (study.length - 1);
-
-  function drawHistory() {
-    const config = modes[metric.value];
-    const width = chart.clientWidth;
+  const left = 50, right = 16;
+  function drawPlot(svg, lines, {ticks, low = 0, high}, decimals) {
+    const width = svg.clientWidth;
     if (!width) return;
-    const group = get("plot");
-    const x = i => xCoord(i, width);
-    const values = study.flatMap(row => config.lines.map(([key]) => row[key]));
-    const low = metric.value === "nis" ? Math.min(...values) - 0.25 : 0;
-    const high = Math.max(...config.ticks, ...values);
-    const y = value => 161 - 144 * (value - low) / (high - low);
+    const group = svg.querySelector("g");
+    const bottom = svg.clientHeight - 31;
+    const x = i => left + (width - left - right) * (i - 1) / (study.length - 1);
+    high ??= Math.max(...ticks, ...study.flatMap(row => lines.map(([key]) => row[key])));
+    const y = value => bottom - (bottom - 12) * (value - low) / (high - low);
     group.replaceChildren();
-    for (const tick of config.ticks) {
+    for (const tick of ticks) {
       group.append(node("line", {x1:x(1), x2:x(30), y1:y(tick), y2:y(tick),
-        class:metric.value === "nis" && tick === 1 ? "reference" : "gridline"}));
-      group.append(node("text", {x:x(1)-9, y:y(tick)+4, "text-anchor":"end"},
-        metric.value === "estimate" ? tick.toFixed(2) : tick));
+        class:tick === 1 ? "reference" : "gridline"}));
+      group.append(node("text", {x:x(1)-9, y:y(tick)+4, "text-anchor":"end"}, tick.toFixed(decimals)));
     }
     for (const tick of [1,5,10,15,20,25,30]) {
-      group.append(node("text", {x:x(tick), y:184, "text-anchor":"middle"}, tick));
+      group.append(node("text", {x:x(tick), y:bottom+22, "text-anchor":"middle"}, tick));
     }
-    group.append(node("line", {x1:x(current.round), x2:x(current.round), y1:7, y2:165, class:"cursor-line"}));
-    const readings = [];
-    const description = [];
-    config.lines.forEach(([key, label], index) => {
-      const style = config.lines.length === 2 && index === 0 ? "comparison" : "primary";
+    group.append(node("line", {x1:x(current.round), x2:x(current.round), y1:4, y2:bottom+3, class:"cursor-line"}));
+    for (const [key, style] of lines) {
       const points = study.map(row => x(row.round) + "," + y(row[key])).join(" ");
       group.append(node("polyline", {points, class:style}));
       for (const row of study) {
-        const radius = row === current ? 5 : 2.4;
+        const radius = row === current ? 5 : (width < 400 ? 2 : 2.5);
         const cx = x(row.round), cy = y(row[key]);
         group.append(style === "primary" ?
           node("circle", {cx, cy, r:radius, class:style}) :
           node("rect", {x:cx-radius, y:cy-radius, width:2*radius, height:2*radius, class:style}));
       }
+    }
+  }
+
+  function drawDiagnostics() {
+    drawPlot(get("nis-modes"), [["projected", "primary"]], sharedScale, 0);
+    drawPlot(get("nis-full"), [["full", "comparison"]], zoom.checked ? fullScale : sharedScale, zoom.checked ? 3 : 0);
+    get("nis-scale").textContent = zoom.checked
+      ? "The lower plot uses a magnified vertical scale. Compare the tick labels."
+      : "Both plots use the same vertical scale.";
+    const projected = current.projected.toFixed(3), full = current.full.toFixed(5);
+    get("nis-number").textContent = current.round;
+    get("nis-modes-value").textContent = projected;
+    get("nis-full-value").textContent = full;
+    nisRound.setAttribute("aria-valuetext", "Round " + current.round + " of 30. 52 modes " + projected + ". All coordinates " + full + ".");
+  }
+
+  function drawHistory() {
+    const config = modes[metric.value];
+    const lines = config.lines.map(([key], i) => [key, config.lines.length === 2 && i === 0 ? "comparison" : "primary"]);
+    drawPlot(chart, lines, config, metric.value === "estimate" ? 2 : 0);
+    const readings = [];
+    const description = [];
+    config.lines.forEach(([key, label], index) => {
       const legend = document.createElement("span");
-      legend.className = style;
+      legend.className = lines[index][1];
       const value = document.createElement("strong");
       value.textContent = current[key].toFixed(config.digits) + config.unit;
       legend.append(label + " ", value);
@@ -124,8 +148,10 @@
 
   function setRound(number) {
     current = study[number - 1];
-    round.value = planRound.value = number;
-    for (const slider of [round, planRound]) slider.setAttribute("aria-valuetext", number + " of 30");
+    for (const slider of sliders) {
+      slider.value = number;
+      slider.setAttribute("aria-valuetext", number + " of 30");
+    }
     get("round-number").textContent = get("plan-number").textContent = number;
     get("previous").disabled = number === 1;
     get("next").disabled = number === 30;
@@ -137,6 +163,7 @@
     }
     surface.alt = "Updated estimate of the billet surface after simulated hit " + number + ".";
     drawHistory();
+    drawDiagnostics();
     choosePlan();
     if (number === 30) pause();
     else if (timer !== null) {
@@ -157,7 +184,12 @@
     pause();
     get("frame-error").hidden = false;
   });
-  for (const slider of [round, planRound]) slider.addEventListener("input", () => manual(slider.valueAsNumber));
+  for (const slider of sliders) slider.addEventListener("input", () => manual(slider.valueAsNumber));
+  get("mean-modes").textContent = mean("projected").toFixed(3);
+  get("mean-full").textContent = mean("full").toFixed(3);
+  get("nis-peak").textContent = "Show peak at round " + peak.round;
+  get("nis-peak").addEventListener("click", () => manual(peak.round));
+  zoom.addEventListener("change", () => { pause(); drawDiagnostics(); });
   get("previous").addEventListener("click", () => manual(current.round-1));
   get("next").addEventListener("click", () => manual(current.round+1));
   get("play").addEventListener("click", () => {
@@ -184,13 +216,17 @@
   });
   weight.addEventListener("input", () => { pause(); choosePlan(); });
   metric.addEventListener("change", drawHistory);
-  chart.addEventListener("click", event => {
-    const fraction = (event.clientX - chart.getBoundingClientRect().left - 44) / (chart.clientWidth - 60);
-    manual(Math.min(30, Math.max(1, 1 + Math.round(fraction * 29))));
-  });
-  if ("ResizeObserver" in window) new ResizeObserver(drawHistory).observe(chart);
-  else window.addEventListener("resize", drawHistory);
-  document.querySelectorAll(".run-controls, .shape label, .trace-panel, .plan-controls").forEach(el => el.hidden = false);
+  for (const plot of document.querySelectorAll(".round-plot")) {
+    plot.addEventListener("click", event => {
+      const fraction = (event.clientX - plot.getBoundingClientRect().left - left) / (plot.clientWidth - left - right);
+      manual(Math.min(study.length, Math.max(1, 1 + Math.round(fraction * (study.length - 1)))));
+    });
+  }
+  const redraw = () => { drawHistory(); drawDiagnostics(); };
+  if ("ResizeObserver" in window) new ResizeObserver(redraw).observe(chart);
+  else window.addEventListener("resize", redraw);
+  document.querySelectorAll(".run-controls, .shape label, .trace-panel, .nis-figure, .plan-controls").forEach(el => el.hidden = false);
+  get("static-nis").hidden = true;
   get("static-run").hidden = true;
   get("target").hidden = !get("overlay").checked;
   setRound(round.valueAsNumber);

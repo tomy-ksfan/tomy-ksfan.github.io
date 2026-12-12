@@ -1,0 +1,81 @@
+.forgenet { font-variant-numeric: tabular-nums; }
+.forgenet :is(h1, h2) { text-wrap: balance; }
+.forgenet .note-body section { padding-top: 28px; border-top: 1px solid var(--line); }
+.forgenet .note-body h2 { font-size: 23px; }
+.forgenet .note-detail { padding: 0; border: 0; }
+.forgenet .note-detail p { font-size: 16px; }
+.forgenet .note-table tfoot td { color: var(--text); font-weight: 500; }
+.forgenet .note-sources ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 8px 24px;
+  margin-top: 14px;
+  padding: 0;
+  list-style: none;
+}
+.forgenet .split-example {
+  margin: 20px 0 0;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.forgenet .split-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin-bottom: 18px;
+}
+.forgenet .split-key span { display: inline-flex; align-items: center; gap: 7px; }
+.forgenet .split-key i { display: grid; place-items: center; width: 22px; height: 18px; }
+.forgenet .split-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 22px 40px;
+}
+.forgenet .split-grid {
+  table-layout: fixed;
+  width: 100%;
+  border-spacing: 4px;
+  text-align: center;
+}
+.forgenet .split-grid caption { text-align: left; font-weight: 500; font-size: 16px; }
+.forgenet .split-grid th { font-weight: 400; color: var(--muted); }
+.forgenet .split-grid tr th:first-child { width: 2rem; text-align: left; }
+.forgenet .split-grid td { height: 31px; padding: 0; }
+.forgenet .split-grid td span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.forgenet .split-example :is(i, td) { background: #e6eeee; color: var(--accent); }
+.forgenet .split-example :is(i, td)::before {
+  content: "";
+  display: block;
+  width: 6px;
+  height: 6px;
+  margin-inline: auto;
+  border: 3px solid currentColor;
+  border-radius: 50%;
+}
+.forgenet .split-example .test { background: var(--accent); color: var(--white); }
+.forgenet .split-example .test::before {
+  width: 8px;
+  height: 8px;
+  border-radius: 0;
+  border-width: 4px;
+  transform: rotate(45deg);
+}
+.forgenet .split-pair p { margin: 8px 0 0 4px; }
+.forgenet .split-pair strong { color: var(--text); font-weight: 600; }
+.forgenet .split-example figcaption { margin-top: 20px; }
+.forgenet .split-example figcaption span { display: block; color: var(--muted); font-size: 13px; }
+
+@media (max-width: 480px) {
+  .forgenet .note-table :is(th, td) { padding-inline: 4px; font-size: 14px; }
+  .forgenet .note-table th { vertical-align: bottom; }
+}
+@media (pointer: coarse) {
+  .forgenet .note-sources a { display: inline-flex; align-items: center; min-height: 44px; }
+  .forgenet .note-detail summary { padding-block: 10px; }
+}

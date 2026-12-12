@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#ffffff">
 
   <title>Kai-Shiang (Tomy) Fan | Statistics Ph.D. Student at Ohio State</title>
-  <meta name="description" content="Tomy Fan is a Statistics Ph.D. student at Ohio State studying Bayesian digital twins and matrix completion. Explore a forging simulation and a missing-data study.">
+  <meta name="description" content="Tomy Fan is a Statistics Ph.D. student at Ohio State. Explore Bayesian digital twins, testing ForgeNet on unseen forging runs, and matrix completion.">
   <link rel="canonical" href="https://tomy-ksfan.github.io/">
   <link rel="icon" type="image/webp" href="files/headshot.webp">
 
@@ -14,14 +14,14 @@
   <meta property="og:url" content="https://tomy-ksfan.github.io/">
   <meta property="og:site_name" content="Kai-Shiang (Tomy) Fan">
   <meta property="og:title" content="Kai-Shiang (Tomy) Fan | Statistics Ph.D. Student at Ohio State">
-  <meta property="og:description" content="How a Bayesian digital twin tracks a changing shape from noisy measurements and how uneven sampling affects matrix completion.">
+  <meta property="og:description" content="How I check uncertainty in a digital twin, test ForgeNet on new forging runs and study the effects of uneven sampling on matrix completion.">
   <meta property="og:image" content="https://tomy-ksfan.github.io/files/og-card.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Kai-Shiang (Tomy) Fan — statistics, machine learning, and Bayesian modeling">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Kai-Shiang (Tomy) Fan | Statistics Ph.D. Student at Ohio State">
-  <meta name="twitter:description" content="How a Bayesian digital twin tracks a changing shape from noisy measurements and how uneven sampling affects matrix completion.">
+  <meta name="twitter:description" content="How I check uncertainty in a digital twin, test ForgeNet on new forging runs and study the effects of uneven sampling on matrix completion.">
   <meta name="twitter:image" content="https://tomy-ksfan.github.io/files/og-card.jpg">
   <meta name="twitter:image:alt" content="Kai-Shiang (Tomy) Fan — statistics, machine learning, and Bayesian modeling">
 
@@ -113,6 +113,7 @@
             <div class="feature-links">
               <a href="lab/digital-twin/" aria-label="Read the case study on Bayesian digital twins">Read the case study <span aria-hidden="true">→</span></a>
               <a href="lab/digital-twin/#experiment">Explore 30 rounds</a>
+              <a href="lab/digital-twin/#diagnostics">Check uncertainty</a>
               <a href="lab/digital-twin/#update">Adjust sensor noise</a>
             </div>
           </div>
@@ -122,6 +123,21 @@
               <img src="lab/digital-twin/surfaces/target.svg" width="1080" height="480" alt="">
             </div>
             <figcaption>Estimated shape after 15 hits. The dashed outline marks the target.</figcaption>
+          </figure>
+        </article>
+        <article class="research-feature">
+          <div>
+            <h3><a href="work/forgenet/">How do you test ForgeNet on a new forging run?</a></h3>
+            <p>ForgeNet predicts how metal deforms after a hit. I split 1,847 simulated runs by trajectory so that no step from a test run enters training.</p>
+            <div class="feature-links">
+              <a href="work/forgenet/" aria-label="Read the case study on ForgeNet">Read the case study <span aria-hidden="true">→</span></a>
+              <a href="work/forgenet/#split">Compare the splits</a>
+            </div>
+          </div>
+          <figure class="mask-pair">
+            <div><img src="work/forgenet/by-step.svg" width="120" height="90" alt="One test step in each of five runs.">By step</div>
+            <div><img src="work/forgenet/by-run.svg" width="120" height="90" alt="All five test steps in the last run.">By trajectory</div>
+            <figcaption>Each row is one run. Diamonds mark the five test steps.</figcaption>
           </figure>
         </article>
         <article class="research-feature">

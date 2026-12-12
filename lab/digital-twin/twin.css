@@ -50,26 +50,53 @@
 #metric { color: var(--text); font-weight: 400; max-width: 100%; }
 #readout { display: flex; gap: 5px 24px; align-items: center; flex-wrap: wrap; margin: 14px 0 6px; }
 #readout strong { color: var(--text); font-weight: 500; }
-#readout > span::before {
+:is(#readout, #nis-readout) > span::before, .nis-series h3::before {
   content: "";
   display: inline-block;
   width: 9px;
   height: 9px;
   margin-right: 7px;
 }
-#readout .comparison::before { border: 2px solid #a45125; }
-#readout .primary::before { background: var(--accent); border-radius: 50%; }
-#history { cursor: crosshair; display: block; overflow: visible; }
-#history text { fill: var(--muted); font: 13px var(--sans); }
-#history .gridline { stroke: var(--line); }
-#history .cursor-line { stroke: #62797f; stroke-width: 1.4; }
-#history .reference { stroke: #435662; stroke-dasharray: 5 4; }
-#history polyline { fill: none; stroke-width: 2; stroke-linejoin: round; }
-#history .comparison { stroke: #a45125; }
+:is(#readout, #nis-readout) .comparison::before, .nis-series.comparison h3::before { border: 2px solid #a45125; }
+:is(#readout, #nis-readout) .primary::before, .nis-series.primary h3::before { background: var(--accent); border-radius: 50%; }
+.round-plot { cursor: crosshair; display: block; overflow: visible; }
+.round-plot text { fill: var(--muted); font: 13px var(--sans); }
+.round-plot .gridline { stroke: var(--line); }
+.round-plot .cursor-line { stroke: #62797f; stroke-width: 1.4; }
+.round-plot .reference { stroke: #435662; stroke-dasharray: 5 4; }
+.round-plot polyline { fill: none; stroke-width: 2; stroke-linejoin: round; }
+.round-plot .comparison { stroke: #a45125; }
 #history polyline.comparison { stroke-dasharray: 5 4; }
-#history rect { fill: white; stroke-width: 1.6; }
-#history polyline.primary { stroke: var(--accent); }
-#history circle { fill: var(--accent); stroke: white; stroke-width: 0.9; }
+.round-plot rect { fill: white; stroke-width: 1.6; }
+.round-plot polyline.primary { stroke: var(--accent); }
+.round-plot circle { fill: var(--accent); stroke: white; stroke-width: 0.9; }
+.nis-figure { margin: 20px 0 0; border-block: 1px solid var(--line); padding: 12px 0 16px; }
+.nis-toolbar, .nis-series, #nis-readout {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+.nis-toolbar { font-size: 16px; font-weight: 500; }
+.nis-toolbar label { display: inline-flex; align-items: center; min-height: 36px; gap: 8px; font-size: 14px; font-weight: 400; cursor: pointer; }
+.nis-toolbar input { margin: 0; }
+.nis-series { margin: 12px 0 4px; font-size: 14px; color: var(--muted); }
+.nis-series h3 { font-size: 15px; font-weight: 500; }
+.nis-figure strong { color: var(--text); font-weight: 600; }
+.nis-controls {
+  display: grid;
+  grid-template-columns: auto minmax(0,1fr) auto;
+  gap: 4px 18px;
+  align-items: center;
+  font-size: 15px;
+  margin-top: 12px;
+}
+.nis-controls label { min-width: 9ch; }
+.nis-controls input { min-width: 0; }
+#nis-readout { margin: 10px 0; justify-content: start; gap: 4px 24px; }
+.nis-figure figcaption { margin-top: 10px; }
+.nis-figure:has(#nis-zoom:checked) #nis-scale { color: var(--text); font-weight: 500; }
 .weight-head { margin-top: 8px; }
 .twin .note-table { margin-block: 14px; table-layout: fixed; }
 .twin .note-table caption { font-size: 14px; line-height: 1.6; }
@@ -79,6 +106,13 @@
 .twin .plan-table .chosen > * { color: #1a4851; font-weight: 600; background: #e5f0f0; }
 .twin .plan-table .chosen span { font-weight: 500; font-size: 13px; margin-left: 8px; }
 @media (max-width: 570px) {
+  .nis-toolbar { gap: 0 12px; }
+  .nis-controls { grid-template-columns: auto minmax(0,1fr); gap: 2px 12px; }
+  .nis-controls button { grid-column: 2; grid-row: 1; justify-self: end; }
+  .nis-controls input { grid-column: 1 / -1; }
+  #nis-readout { margin-top: 0; justify-content: space-between; gap: 2px 8px; }
+  #nis-readout strong { display: block; margin-left: 16px; }
+  .nis-series h3 { font-size: 14px; }
   .twin .note-header { margin-bottom: 22px; }
   .twin .feature-links { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
   .twin .feature-links a { min-height: 40px; display: flex; align-items: center; }
@@ -108,6 +142,7 @@
   #play { min-width: 50px; }
 }
 @media (pointer: coarse) {
+  .nis-toolbar label { min-height: 44px; }
   .twin input[type="range"], .twin select, .twin button { min-height: 44px; }
   .shape label { min-height: 44px; }
 }

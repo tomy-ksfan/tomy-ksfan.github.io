@@ -8,7 +8,8 @@ Source for [tomy-ksfan.github.io](https://tomy-ksfan.github.io/), a responsive a
 - `styles.css` — minimal responsive layout
 - `files/` — optimized portrait and social sharing image
 - `lab/matrix-completion/` — research case, teaching simulation, aggregate results and their offline generators
-- `lab/digital-twin/` — simulated forging trajectory, plan comparison and Kalman teaching example
+- `lab/digital-twin/` — simulated forging trajectory, innovation diagnostics, plan comparison and Kalman teaching example
+- `work/forgenet/` — illustrated comparison of step and trajectory splits, recorded partition counts and links to the evaluation code
 - `notes/linear-regression/` — introductory note and its example figures
 
 ## Local preview
@@ -21,7 +22,7 @@ python3 -m http.server 4173 --bind 127.0.0.1
 
 Open [the homepage](http://127.0.0.1:4173/), [matrix completion](http://127.0.0.1:4173/lab/matrix-completion/), [the interactive example](http://127.0.0.1:4173/lab/matrix-completion/#experiment) or [the study results](http://127.0.0.1:4173/lab/matrix-completion/#results). GitHub Pages serves the repository directly from `main`. No framework, build step or remote service is required. The research cases use local JavaScript for interaction. Without it the methods, worked examples, matrix study table and downloads are still available.
 
-For the [digital twin case](http://127.0.0.1:4173/lab/digital-twin/), jump to [the recorded run](http://127.0.0.1:4173/lab/digital-twin/#experiment), [the four plans](http://127.0.0.1:4173/lab/digital-twin/#plans) or [the Kalman example](http://127.0.0.1:4173/lab/digital-twin/#update).
+For the [digital twin case](http://127.0.0.1:4173/lab/digital-twin/), jump to [the recorded run](http://127.0.0.1:4173/lab/digital-twin/#experiment), [uncertainty diagnostics](http://127.0.0.1:4173/lab/digital-twin/#diagnostics), [the four plans](http://127.0.0.1:4173/lab/digital-twin/#plans) or [the Kalman example](http://127.0.0.1:4173/lab/digital-twin/#update). The [ForgeNet case](http://127.0.0.1:4173/work/forgenet/) covers a separate evaluation design.
 
 ## Matrix completion
 
@@ -44,6 +45,7 @@ Omit `--check` to regenerate the corresponding assets. The export updates the CS
 The case uses the November 2, 2026 re-export of the 30-round rectangular-target simulation. Its fixed basis has 52 modes for a state with 492,480 coordinates. The recorded version reconstructed six planning members after each update. It used six possible die orientations, a four-hit planning horizon and one simulated hit per round. The initial ensemble, simulated truth and observation seeds were 2026, 2027 and 2028. The nominal observation noise SD was 1 mm. The record does not evaluate the later persistent-member implementation or performance on a physical press.
 
 - **Recorded trajectory.** `rounds.csv` and `rounds.js` contain the same aggregate data. The surface error is the square root of the mean squared Euclidean distance to 1,024 corresponding simulated true points in mm. The target error is the six-member average coordinate MSE after matching the predicted surface to the target in mm². The full and projected innovation statistics use 492,480 and 52 dimensions respectively. The charts show individual rounds of a single trajectory.
+- **Uncertainty diagnostics.** Before each update, normalized innovation squared (NIS) measures the gap between the simulated observation and the forecast relative to the predicted observation covariance. The two panels read `projected_nis_per_mode` and `full_nis_per_dof` from the same 30 rounds. Their arithmetic means round to 2.338 and 1.003. The projected statistic peaks in round 6 at 7.334, when the full statistic is 1.00197. Both panels start on one scale. Zoom changes only the vertical scale of the full series. Each reference line marks the expected value of 1 given the correct predictive mean and covariance. The 52 modes are directions in the full space, so their weight in the full average is 52/492,480. The rounds are successive observations in one run. Independent runs would be needed to assess how reliably this pattern recurs.
 - **Plan comparison.** The four shortlisted plans in each round are numbered by fourth-hit MSE. The original policy scores them with 30% first-hit MSE and 70% fourth-hit MSE. Changing the weight compares these same plans at full numerical precision. The recorded shapes and subsequent decisions stay fixed.
 - **Surface plots.** `plot_surfaces.py` reads the numeric traces from verified HTML exports without executing their scripts. It recomputes all 60 surface errors, validates the meshes and draws the updated surfaces with one fixed orthographic camera. `target.svg` is the bounding box of the rectangular target point set. WebP frames contain no raw 3D arrays. Only recorded rounds are shown.
 - **Teaching example.** `update.js` uses a scalar Gaussian model with an illustrative initial radius of 20 mm and variance of 0.09 mm². Each step adds 0.04 mm². The measurement and model errors are independent. This example is separate from the simulator and does not alter the results.
@@ -56,6 +58,12 @@ python3 -B lab/digital-twin/plot_surfaces.py "/path/to/recovered-run" --check
 ```
 
 Omit `--check` to rebuild the files from this archive. Recheck the static example and captions before changing the source run. Keep research inputs, models, action vectors, raw coordinates and internal paths outside the website.
+
+## ForgeNet evaluation design
+
+The case uses the [recorded split](https://github.com/tomy-ksfan/Toy-Agility-Forge-DT/blob/16b8da4249675e7e3cb808729018c6a0b67d26ff/README.md#trajectory-safe-split) for 1,847 JAX-FEM trajectories and 132,300 transitions. The training pipeline uses split seed 7 and reserves a test slot for the longest trajectory. The counts describe data partitions. They do not measure prediction accuracy. The 30-hit digital twin study uses a separate slab model.
+
+The homepage previews (`by-step.svg`, `by-run.svg`) mirror the two illustrative HTML tables. Both use 20 training steps and five test steps. For the first table, hold out A2, B4, C1, D5 and E3. For the second, hold out row E. Check that five and zero runs respectively span both sets. The illustration omits validation. Keep all four evidence links pinned to the same research revision when updating the counts. The page runs without JavaScript.
 
 ## Adding a research case
 

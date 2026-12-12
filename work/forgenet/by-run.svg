@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="90" viewBox="0 0 120 90">
+  <defs>
+    <pattern id="train" patternUnits="userSpaceOnUse" width="24" height="18">
+      <rect x="1" y="1" width="22" height="16" fill="#e6eeee"/>
+      <circle cx="12" cy="9" r="1.8" fill="#2c5f69"/>
+    </pattern>
+    <g id="test">
+      <rect x="1" y="1" width="22" height="16" fill="#2c5f69"/>
+      <path d="M12 5.5 15.5 9 12 12.5 8.5 9Z" fill="white"/>
+    </g>
+  </defs>
+  <rect width="120" height="90" fill="url(#train)"/>
+  <use href="#test" x="0" y="72"/>
+  <use href="#test" x="24" y="72"/>
+  <use href="#test" x="48" y="72"/>
+  <use href="#test" x="72" y="72"/>
+  <use href="#test" x="96" y="72"/>
+</svg>

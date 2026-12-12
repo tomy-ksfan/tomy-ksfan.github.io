@@ -18,10 +18,10 @@
   <meta property="og:image:alt" content="Kai-Shiang (Tomy) Fan — statistics, machine learning, and Bayesian modeling">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="../../styles.css?v=20261212-twin">
-  <link rel="stylesheet" href="twin.css?v=20261212-twin">
+  <link rel="stylesheet" href="twin.css?v=20261212-diagnostics">
   <link rel="stylesheet" href="update.css?v=20261212-twin">
   <script defer src="rounds.js?v=20261212-twin"></script>
-  <script defer src="twin.js?v=20261212-twin"></script>
+  <script defer src="twin.js?v=20261212-diagnostics"></script>
   <script defer src="update.js?v=20261212-twin"></script>
 </head>
 <body>
@@ -49,6 +49,7 @@
         <p class="note-deck">I compared the forecast and the updated estimate with the true surface in the simulation. The sensor readings improved the estimate in 16 of 30 rounds. Round 3 shows why I track two errors. The forecast was closer to the target than in round 2, but the update moved the estimate farther from the true surface.</p>
         <nav class="feature-links" aria-label="In this case study">
           <a href="#experiment">Explore the run</a>
+          <a href="#diagnostics">Check uncertainty</a>
           <a href="#plans">Compare plans</a>
           <a href="#update">Try a Kalman update</a>
           <a href="#method">Research decisions</a>
@@ -92,7 +93,7 @@
               </select>
             </div>
             <div id="readout" class="fine" aria-live="polite" aria-atomic="true"></div>
-            <svg id="history" height="196" width="100%" role="img" aria-labelledby="chart-title chart-desc">
+            <svg id="history" class="round-plot" height="196" width="100%" role="img" aria-labelledby="chart-title chart-desc">
               <title id="chart-title">Error by round</title>
               <desc id="chart-desc"></desc>
               <g id="plot"></g>
@@ -115,6 +116,64 @@
             <summary>Why do the two errors have different units?</summary>
             <p>To check the state estimate, I compare 1,024 corresponding surface points with their simulated true positions. The root mean squared distance (RMSE) is in millimeters. The filter does not get to see these clean positions.</p>
             <p>For planning, the model compares the predicted surface after the proposed first hit with a rectangular target. It averages squared coordinate differences after matching points and then averages over six possible starting shapes. This mean squared error (MSE) is in square millimeters. It describes a forecast made before the hit.</p>
+          </details>
+        </section>
+
+        <section id="diagnostics" aria-labelledby="diagnostics-title">
+          <h2 id="diagnostics-title">Can a digital twin be too confident?</h2>
+          <p>Even when the true shape is unknown, I can check whether the sensor readings differ from the forecast by more than the twin expects. Normalized innovation squared (NIS) measures this gap relative to the predicted uncertainty, before the filter updates the shape.</p>
+          <p>Across all 492,480 coordinates, the average NIS per dimension was close to the expected value of 1. I also checked the 52 patterns of deformation, or modes, that the filter tracks. In those directions the gap was much larger in the first few rounds.</p>
+
+          <figure class="nis-figure" hidden>
+            <div class="nis-toolbar">
+              <span>NIS per dimension</span>
+              <label><input type="checkbox" id="nis-zoom"> Zoom in on all coordinates</label>
+            </div>
+            <div class="nis-series primary">
+              <h3>52 deformation modes</h3>
+              <span>Mean <strong id="mean-modes">2.338</strong></span>
+            </div>
+            <svg id="nis-modes" class="round-plot" height="144" width="100%" role="img" aria-labelledby="modes-title modes-desc">
+              <title id="modes-title">NIS per mode over 30 rounds</title>
+              <desc id="modes-desc">The value peaks at 7.334 in round 6 and falls below 2 in most later rounds.</desc>
+              <g></g>
+            </svg>
+            <div class="nis-series comparison">
+              <h3>All 492,480 coordinates</h3>
+              <span>Mean <strong id="mean-full">1.003</strong></span>
+            </div>
+            <svg id="nis-full" class="round-plot" height="144" width="100%" role="img" aria-labelledby="full-title full-desc">
+              <title id="full-title">NIS per coordinate over 30 rounds</title>
+              <desc id="full-desc">The values stay between 0.99958 and 1.00840. Zoom in to see these small differences.</desc>
+              <g></g>
+            </svg>
+            <div class="nis-controls">
+              <label for="nis-round">Round <strong id="nis-number">3</strong></label>
+              <input type="range" id="nis-round" min="1" max="30" step="1" value="3">
+              <button type="button" id="nis-peak">Show peak at round 6</button>
+            </div>
+            <div id="nis-readout" class="fine">
+              <span class="primary">52 modes <strong id="nis-modes-value"></strong></span>
+              <span class="comparison">All coordinates <strong id="nis-full-value"></strong></span>
+            </div>
+            <figcaption class="fine"><span id="nis-scale">Both plots use the same vertical scale.</span> The dashed line marks the expected value of 1. Each point represents one hit in the same simulation.</figcaption>
+          </figure>
+          <table class="note-table" id="static-nis">
+            <caption>Normalized innovation squared (NIS) per dimension. The expected value is 1.</caption>
+            <thead><tr><th scope="col">Round</th><th scope="col">52 modes</th><th scope="col">All coordinates</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">3</th><td>3.458</td><td>0.99966</td></tr>
+              <tr><th scope="row">6</th><td>7.334</td><td>1.00197</td></tr>
+              <tr><th scope="row">24</th><td>0.903</td><td>0.99961</td></tr>
+            </tbody>
+            <tfoot><tr><th scope="row">30-round mean</th><td>2.338</td><td>1.003</td></tr></tfoot>
+          </table>
+          <p class="takeaway">In round 6, the value reached 7.334 in the 52 modes while the overall value was 1.002. A biased forecast or too little allowance for uncertainty could produce this pattern. I would check whether it recurs on independent runs before changing the filter.</p>
+          <details class="note-detail">
+            <summary>What does NIS measure?</summary>
+            <p>The innovation is the difference between the sensor reading and its forecast. Normalized innovation squared (NIS) measures the squared size of this difference relative to the predicted covariance, which includes sensor noise. I divide by the number of dimensions in each comparison. If the predicted mean and covariance are correct, the expected value is 1. Individual rounds can fall on either side of 1.</p>
+            <p>The <a href="#method">52 modes</a> describe directions in which the whole billet can deform. In the full average, their combined weight is just 52 out of 492,480, about 0.011%. The other directions account for the rest. That explains why a large gap in these modes can have little effect on the overall value.</p>
+            <p>Both means use the same <a href="rounds.csv" download>30 recorded rounds (CSV)</a>. The surface errors above measure accuracy against simulated truth. NIS only needs the forecast, its uncertainty and the new readings.</p>
           </details>
         </section>
 
@@ -145,7 +204,7 @@
             </tbody>
           </table>
           <p id="winner" aria-live="polite" aria-atomic="true">At 30% first-hit weight, plan 2 has the lowest score. The controller selected plan 2 in round 3.</p>
-          <p class="fine">Both sections show the same round. Changing the weight only rescores the four saved plans. It cannot tell us how a different choice would have changed later rounds.</p>
+          <p class="fine">The surface, uncertainty plots and plans share the same round. Changing the weight only rescores the four saved plans. It cannot tell us how a different choice would have changed later rounds.</p>
           <details class="note-detail">
             <summary>How the controller chose the next hit</summary>
             <p>The controller used model predictive control (MPC). At each round, an optimizer called CMA-ES sampled four-hit plans and refined its search using their fourth-hit scores. To compare plans, the controller propagated six possible starting shapes without simulating future measurement updates. Plans 1 through 4 are ordered by that error within each round. The score is <i>w</i> × first-hit MSE + (1 − <i>w</i>) × fourth-hit MSE. Calculations use the unrounded values.</p>
@@ -234,12 +293,6 @@
             <p>The basis started with 20 geometric patterns. After five pilot hits, the parts of the model responses that these patterns missed supplied five axial and 15 radial patterns. A separate set of perturbed pilot simulations supplied 12 more radial patterns. The basis stayed fixed during the recorded run.</p>
             <p>Six planning members can span at most five independent directions around their mean. The filter therefore keeps its covariance separately. For the executed hit, the slab model predicts the full shape and estimates how small changes in the 52 directions propagate. A Kalman update then corrects the estimate using noisy measurements.</p>
           </details>
-          <details class="note-detail">
-            <summary>What can we check when the true shape is unknown?</summary>
-            <p>On a physical press, we may have no independent measurement of the true shape. We can still compare each sensor reading with what the twin predicted before the reading arrived.</p>
-            <p>The innovation is the difference between the measurement and its forecast. Normalized innovation squared (NIS) compares that difference with its predicted covariance. Dividing by the number of dimensions gives a reference value of one under a correctly specified model.</p>
-            <p>Across the 30 rounds, the average was 1.003 over all 492,480 coordinates and 2.338 within the 52 retained directions. The full average can obscure larger discrepancies in the small set of directions the filter tracks. I would check those directions on independent runs before relying on the uncertainty estimate.</p>
-          </details>
           <p class="limits">The twin and the simulated process both used the same nonlinear slab model. The simulation measured every state coordinate with independent noise of standard deviation 1 mm. A physical scanner may see only part of the surface, and real metal may deform differently.</p>
         </section>
       </div>
@@ -248,6 +301,7 @@
         <h2 id="sources-title">Data and scope</h2>
         <p>The November 2, 2026 record covers one simulated trajectory toward a rectangular target. After each update, the controller constructed six possible starting shapes for the next round. The later version that carries the same six members across rounds is outside this comparison.</p>
         <p>The plots use the saved surface meshes and scores. The downloadable table contains all 30 rounds, including the 120 shortlisted plans. The Kalman example uses separate illustrative values.</p>
+        <p>For a separate model trained on simulated forging runs, see <a href="../../work/forgenet/">how I split the data to evaluate ForgeNet</a>.</p>
         <p><a href="rounds.csv" download>Download the 30-round results (CSV)</a></p>
       </aside>
       <p class="note-end"><a href="../../#research"><span aria-hidden="true">←</span> Back to featured research</a></p>
