@@ -14,19 +14,19 @@
   <meta property="og:url" content="https://tomy-ksfan.github.io/">
   <meta property="og:site_name" content="Kai-Shiang (Tomy) Fan">
   <meta property="og:title" content="Kai-Shiang (Tomy) Fan | Statistics Ph.D. Student at Ohio State">
-  <meta property="og:description" content="When can we trust a prediction? Explore a 3D forging simulation, missing film ratings and a toy car on a slippery road.">
+  <meta property="og:description" content="When can we trust a model enough to act on its predictions? Explore three studies of noisy sensors and missing data.">
   <meta property="og:image" content="https://tomy-ksfan.github.io/files/og-card.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Kai-Shiang (Tomy) Fan — statistics, machine learning, and Bayesian modeling">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Kai-Shiang (Tomy) Fan | Statistics Ph.D. Student at Ohio State">
-  <meta name="twitter:description" content="When can we trust a prediction? Explore a 3D forging simulation, missing film ratings and a toy car on a slippery road.">
+  <meta name="twitter:description" content="When can we trust a model enough to act on its predictions? Explore three studies of noisy sensors and missing data.">
   <meta name="twitter:image" content="https://tomy-ksfan.github.io/files/og-card.jpg">
   <meta name="twitter:image:alt" content="Kai-Shiang (Tomy) Fan — statistics, machine learning, and Bayesian modeling">
 
-  <link rel="stylesheet" href="styles.css?v=20261212-twin">
-  <link rel="stylesheet" href="research.css?v=20261212-p13">
+  <link rel="stylesheet" href="styles.css?v=20261213-research">
+  <link rel="stylesheet" href="research.css?v=20261213-research">
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -75,7 +75,7 @@
       <nav aria-label="Primary navigation">
         <a href="#research">Research</a>
         <a href="#experience">Experience</a>
-        <a href="#work">Work</a>
+        <a href="#work">Projects</a>
         <a href="#education">Education</a>
         <a href="#notes">Notes</a>
         <a href="#contact">Contact</a>
@@ -90,7 +90,7 @@
         <p class="affiliation">Statistics Ph.D. student · The Ohio State University</p>
         <p class="intro-question">When can we trust a model enough to act on its predictions?</p>
         <p class="intro-bio">
-          My research focuses on uncertainty quantification, Bayesian digital twins, and statistical learning. I study how noisy sensor readings and missing observations affect predictions.
+          I use Bayesian models and statistical learning to study noisy sensors and missing data.
         </p>
         <ul class="intro-links" aria-label="Contact and profiles">
           <li><a href="mailto:fan.1317@osu.edu">Email</a></li>
@@ -113,7 +113,7 @@
           <div>
             <p class="research-topic">Bayesian digital twins · State estimation</p>
             <h3><a href="lab/digital-twin/">How does a digital twin track a changing shape?</a></h3>
-            <p>I connected a forging simulator to a controller that plans four hits ahead. In one 30-hit run, a Kalman filter used sensor readings to improve the shape estimate in 16 rounds.</p>
+            <p>I checked whether a Kalman filter brought a metal billet’s estimated shape closer to its simulated shape. The update reduced surface error after 16 of 30 hits.</p>
             <div class="feature-links">
               <a class="feature-primary" href="lab/digital-twin/?round=15#experiment">Explore in 3D <span aria-hidden="true">→</span></a>
               <a href="lab/digital-twin/" aria-label="Read the case study on Bayesian digital twins">Read the case study</a>
@@ -131,19 +131,24 @@
         </article>
         <article class="research-feature">
           <div>
-            <p class="research-topic">Matrix completion · Uneven sampling</p>
+            <p class="research-topic">Matrix completion · Unequal sampling</p>
             <h3><a href="lab/matrix-completion/">If 80% of the data is missing, does it matter which 80%?</a></h3>
-            <p>I compared two ways to predict missing film ratings. In a teaching simulation, weighting reduced the error outside each group’s usual genre by 4.5% while the overall error barely changed.</p>
+            <p>I gave more weight to entries that were less likely to be observed. At an 80% target missing rate, this reduced mean RMSE on missing entries by 6.53%–17.09% across four matrix sizes.</p>
             <div class="feature-links">
-              <a class="feature-primary" href="lab/matrix-completion/#experiment">Try the simulation <span aria-hidden="true">→</span></a>
-              <a href="lab/matrix-completion/#results">View study results</a>
+              <a class="feature-primary" href="lab/matrix-completion/#results">View study results <span aria-hidden="true">→</span></a>
+              <a href="lab/matrix-completion/#experiment">Try the teaching demo</a>
             </div>
           </div>
-          <a class="research-preview" href="lab/matrix-completion/#experiment" aria-label="Try the matrix completion simulation with uniform or block sampling">
-            <figure class="mask-pair">
-              <div><img src="lab/matrix-completion/uniform.svg" width="120" height="120" alt="Observed cells scattered across the matrix.">Uniform</div>
-              <div><img src="lab/matrix-completion/block.svg" width="120" height="120" alt="More cells observed in the upper left and lower right.">By block</div>
-              <figcaption>Each sample shows 320 of 1,600 entries.</figcaption>
+          <a class="research-preview" href="lab/matrix-completion/#results" aria-label="Compare the weighted and unweighted results for four matrix sizes">
+            <figure class="size-result">
+              <figcaption>Reduction in mean RMSE</figcaption>
+              <ul>
+                <li><span>80 × 80</span><i aria-hidden="true" style="width:32.632%"></i><strong>6.53%</strong></li>
+                <li><span>100 × 100</span><i aria-hidden="true" style="width:46.590%"></i><strong>9.32%</strong></li>
+                <li><span>200 × 200</span><i aria-hidden="true" style="width:85.456%"></i><strong>17.09%</strong></li>
+                <li><span>400 × 400</span><i aria-hidden="true" style="width:71.652%"></i><strong>14.33%</strong></li>
+              </ul>
+              <p>80% target missing rate · 50 runs per size</p>
             </figure>
           </a>
         </article>
@@ -151,7 +156,7 @@
           <div>
             <p class="research-topic">Toy Car Digital Twin · Kalman filtering</p>
             <h3><a href="lab/toy-car/">How quickly can a car detect a loss of grip?</a></h3>
-            <p>Halfway through a simulated drive, I lowered the road friction coefficient from 0.85 to 0.30. I compared two ways to estimate road grip and checked how accurately the car tracked its position.</p>
+            <p>I simulated a sudden drop in road friction. A Bayesian grid and an ensemble Kalman filter picked up the change at different speeds. I checked how the car stayed in its lane under different control rules.</p>
             <div class="feature-links">
               <a class="feature-primary" href="lab/toy-car/#experiment">Explore the drop <span aria-hidden="true">→</span></a>
               <a href="lab/toy-car/#results">Compare methods</a>

@@ -2,7 +2,6 @@
 .twin [hidden] { display: none; }
 .twin h1, .twin h2 { text-wrap: balance; }
 .twin .note-deck + .note-deck { margin-top: 12px; }
-.twin .feature-links { margin-top: 20px; }
 .twin .note-body section { padding-top: 28px; border-top: 1px solid var(--line); }
 .twin .note-body h2 { font-size: 23px; }
 .twin .note-detail { border: 0; margin-top: 18px; padding: 0; }
@@ -114,8 +113,6 @@
   #nis-readout strong { display: block; margin-left: 16px; }
   .nis-series h3 { font-size: 14px; }
   .twin .note-header { margin-bottom: 22px; }
-  .twin .feature-links { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
-  .twin .feature-links a { min-height: 40px; display: flex; align-items: center; }
   .twin .note-body section { padding-top: 22px; }
   .twin .note-body h2 { font-size: 21px; }
   .run-controls .round-head { gap: 6px; }
@@ -137,7 +134,6 @@
 @media (max-width: 370px) {
   .note-page { padding-inline: 16px; }
   .twin .note-table { font-size: 12px; }
-  .twin .feature-links { font-size: 13px; }
   .steps button { font-size: 13px; padding-inline: 5px; min-width: 42px; }
   #play { min-width: 50px; }
 }

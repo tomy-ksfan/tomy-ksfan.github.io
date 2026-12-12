@@ -13,15 +13,23 @@
   <meta property="og:url" content="https://tomy-ksfan.github.io/lab/toy-car/">
   <meta property="og:site_name" content="Kai-Shiang (Tomy) Fan">
   <meta property="og:title" content="How quickly can a car detect a loss of grip?">
-  <meta property="og:description" content="Compare two ways to estimate road friction and vehicle position during a six-second lane-keeping simulation.">
-  <meta property="og:image" content="https://tomy-ksfan.github.io/files/og-card.jpg">
-  <meta property="og:image:alt" content="Kai-Shiang (Tomy) Fan — statistics, machine learning, and Bayesian modeling">
+  <meta property="og:description" content="Track road friction and lateral position as a simulated car loses grip. Compare a Bayesian grid, an ensemble Kalman filter and different control strategies.">
+  <meta property="og:image" content="https://tomy-ksfan.github.io/lab/toy-car/share.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="At step 60 simulated friction fell from 0.85 to 0.30. At step 61 the Bayesian grid estimated 0.365 and the ensemble Kalman filter estimated 0.542.">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="stylesheet" href="../../styles.css?v=20261212-twin">
-  <link rel="stylesheet" href="../../research.css?v=20261212-p13">
-  <link rel="stylesheet" href="car.css?v=20261212-car">
+  <meta name="twitter:title" content="How quickly can a car detect a loss of grip?">
+  <meta name="twitter:description" content="Track road friction and lateral position as a simulated car loses grip. Compare a Bayesian grid, an ensemble Kalman filter and different control strategies.">
+  <meta name="twitter:image" content="https://tomy-ksfan.github.io/lab/toy-car/share.png">
+  <meta name="twitter:image:alt" content="At step 60 simulated friction fell from 0.85 to 0.30. At step 61 the Bayesian grid estimated 0.365 and the ensemble Kalman filter estimated 0.542.">
+  <link rel="stylesheet" href="../../styles.css?v=20261213-research">
+  <link rel="stylesheet" href="../../research.css?v=20261213-research">
+  <link rel="stylesheet" href="car.css?v=20261213-research">
   <script defer src="runs.js?v=20261212-car"></script>
   <script defer src="car.js?v=20261212-car"></script>
+  <script defer src="../../research.js?v=20261213-research"></script>
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -31,7 +39,7 @@
       <nav aria-label="Primary navigation">
         <a href="../../#research" aria-current="page">Research</a>
         <a href="../../#experience">Experience</a>
-        <a href="../../#work">Work</a>
+        <a href="../../#work">Projects</a>
         <a href="../../#education">Education</a>
         <a href="../../#notes">Notes</a>
         <a href="../../#contact">Contact</a>
@@ -46,12 +54,19 @@
         <h1 id="question">How quickly can a car detect a loss of grip?</h1>
         <p class="note-meta">Toy Car Digital Twin · State estimation and control · Simulation</p>
         <p class="note-deck">Three seconds into a simulated drive, I lowered the road friction coefficient from 0.85 to 0.30. The car had to infer the change from noisy sensor readings. One update later, a Bayesian grid estimated 0.365 and an ensemble Kalman filter estimated 0.542.</p>
-        <nav class="feature-links" aria-label="In this case study">
-          <a href="#experiment">Explore the drop</a>
-          <a href="#results">Compare methods</a>
-          <a href="#control">Compare controllers</a>
-        </nav>
       </header>
+      <nav class="case-nav" aria-label="In this case study">
+        <button type="button" aria-expanded="false" aria-controls="case-sections" hidden>
+          <span class="current-section">In this study</span>
+          <span class="section-toggle">Sections</span>
+        </button>
+        <div id="case-sections">
+          <a href="#experiment">Friction drop</a>
+          <a href="#results">Estimation results</a>
+          <a href="#control">Controllers</a>
+          <a href="#related">Related research</a>
+        </div>
+      </nav>
 
       <div class="note-body">
         <section id="experiment" aria-labelledby="explore-title">
@@ -177,9 +192,15 @@
           </aside>
         </section>
       </div>
-      <nav class="note-end case-links" aria-label="More research">
-        <a href="../../#research"><span aria-hidden="true">←</span> Back to featured research</a>
-        <a href="../digital-twin/">How sensor readings change a digital twin <span aria-hidden="true">→</span></a>
+      <nav id="related" class="note-end case-links" aria-label="More research">
+        <div class="related-head">
+          <h2>Related research</h2>
+          <a href="../../#research">All research <span aria-hidden="true">↑</span></a>
+        </div>
+        <div class="related-list">
+          <a href="../digital-twin/#plans"><strong>Bayesian digital twins <span aria-hidden="true">→</span></strong><span>How does planning several moves ahead change the first move?</span></a>
+          <a href="../matrix-completion/#priority"><strong>Matrix completion <span aria-hidden="true">→</span></strong><span>How does choosing what to score change which method to use?</span></a>
+        </div>
       </nav>
     </article>
   </main>

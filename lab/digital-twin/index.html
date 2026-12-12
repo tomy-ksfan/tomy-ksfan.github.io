@@ -13,18 +13,26 @@
   <meta property="og:url" content="https://tomy-ksfan.github.io/lab/digital-twin/">
   <meta property="og:site_name" content="Kai-Shiang (Tomy) Fan">
   <meta property="og:title" content="How does a digital twin track a changing shape?">
-  <meta property="og:description" content="Explore 30 simulated hits in 3D. See where a Kalman update moves a shape estimate closer to the simulated truth.">
-  <meta property="og:image" content="https://tomy-ksfan.github.io/files/og-card.jpg">
-  <meta property="og:image:alt" content="Kai-Shiang (Tomy) Fan — statistics, machine learning, and Bayesian modeling">
+  <meta property="og:description" content="A Kalman update reduced surface error after 16 of 30 simulated forging hits. Compare the estimates in 3D and see how uncertainty affects the next move.">
+  <meta property="og:image" content="https://tomy-ksfan.github.io/lab/digital-twin/share.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Estimated billet surface after hit 15. Sensor updates reduced surface error after 16 of 30 simulated forging hits.">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="stylesheet" href="../../styles.css?v=20261212-twin">
-  <link rel="stylesheet" href="../../research.css?v=20261212-3d2">
-  <link rel="stylesheet" href="twin.css?v=20261212-cases">
+  <meta name="twitter:title" content="How does a digital twin track a changing shape?">
+  <meta name="twitter:description" content="A Kalman update reduced surface error after 16 of 30 simulated forging hits. Compare the estimates in 3D and see how uncertainty affects the next move.">
+  <meta name="twitter:image" content="https://tomy-ksfan.github.io/lab/digital-twin/share.png">
+  <meta name="twitter:image:alt" content="Estimated billet surface after hit 15. Sensor updates reduced surface error after 16 of 30 simulated forging hits.">
+  <link rel="stylesheet" href="../../styles.css?v=20261213-research">
+  <link rel="stylesheet" href="../../research.css?v=20261213-research">
+  <link rel="stylesheet" href="twin.css?v=20261213-research">
   <link rel="stylesheet" href="viewer.css?v=20261212-compare">
   <link rel="stylesheet" href="update.css?v=20261212-twin">
   <script defer src="rounds.js?v=20261212-twin"></script>
   <script defer src="twin.js?v=20261212-compare"></script>
   <script defer src="update.js?v=20261212-twin"></script>
+  <script defer src="../../research.js?v=20261213-research"></script>
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -34,7 +42,7 @@
       <nav aria-label="Primary navigation">
         <a href="../../#research" aria-current="page">Research</a>
         <a href="../../#experience">Experience</a>
-        <a href="../../#work">Work</a>
+        <a href="../../#work">Projects</a>
         <a href="../../#education">Education</a>
         <a href="../../#notes">Notes</a>
         <a href="../../#contact">Contact</a>
@@ -49,14 +57,21 @@
         <p class="note-meta">Bayesian digital twins · Simulation study · Research in progress</p>
         <p class="note-deck">A forging press reshapes a piece of metal, called a billet, one hit at a time. I connected a forging simulator to a controller that plans four hits ahead. After each hit, a Kalman filter combines the predicted shape with noisy readings from a simulated sensor. The controller then revises its plan.</p>
         <p class="note-deck">I compared the forecast and the updated estimate with the true surface in the simulation. The sensor readings improved the estimate in 16 of 30 rounds. Round 3 shows why I track two errors. The forecast was closer to the target than in round 2, but the update moved the estimate farther from the true surface.</p>
-        <nav class="feature-links" aria-label="In this case study">
-          <a href="#experiment">Explore in 3D</a>
-          <a href="#diagnostics">Check uncertainty</a>
-          <a href="#plans">Compare plans</a>
-          <a href="#update">Try a Kalman update</a>
-          <a href="#method">Research decisions</a>
-        </nav>
       </header>
+      <nav class="case-nav" aria-label="In this case study">
+        <button type="button" aria-expanded="false" aria-controls="case-sections" hidden>
+          <span class="current-section">In this study</span>
+          <span class="section-toggle">Sections</span>
+        </button>
+        <div id="case-sections">
+          <a href="#experiment">3D viewer</a>
+          <a href="#diagnostics">Uncertainty</a>
+          <a href="#plans">Plans</a>
+          <a href="#update">Kalman update</a>
+          <a href="#method">Methods</a>
+          <a href="#related">Related research</a>
+        </div>
+      </nav>
 
       <div class="note-body">
         <section id="experiment" aria-labelledby="run-title">
@@ -363,9 +378,15 @@
         </section>
       </div>
 
-      <nav class="note-end case-links" aria-label="More research">
-        <a href="../../#research"><span aria-hidden="true">←</span> Back to featured research</a>
-        <a href="../../lab/matrix-completion/">Choosing which missing values to score <span aria-hidden="true">→</span></a>
+      <nav id="related" class="note-end case-links" aria-label="More research">
+        <div class="related-head">
+          <h2>Related research</h2>
+          <a href="../../#research">All research <span aria-hidden="true">↑</span></a>
+        </div>
+        <div class="related-list">
+          <a href="../toy-car/#experiment"><strong>Toy Car Digital Twin <span aria-hidden="true">→</span></strong><span>How fast can the car pick up a sudden change in grip?</span></a>
+          <a href="../matrix-completion/#priority"><strong>Matrix completion <span aria-hidden="true">→</span></strong><span>Which errors can a single average hide?</span></a>
+        </div>
       </nav>
     </article>
   </main>

@@ -85,7 +85,7 @@ a:focus-visible {
   grid-template-columns: minmax(0, 1fr) 144px;
   gap: 40px;
   align-items: start;
-  padding: 64px 0 52px;
+  padding: 48px 0 40px;
 }
 .intro-copy { min-width: 0; }
 .affiliation {
@@ -281,23 +281,30 @@ a:focus-visible {
   .footer-inner::before { left: 28px; right: 28px; }
 }
 
+/* Keep Contact next to the site name and the other five destinations on one line. */
+@media (max-width: 620px) {
+  .header-inner { position: relative; display: block; padding-block: 5px; }
+  .site-name, .site-header nav a {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+  }
+  .site-header nav { gap: 0; justify-content: space-between; }
+  .site-header nav a[href$="#contact"] {
+    position: absolute;
+    right: 28px;
+    top: 5px;
+    color: var(--accent);
+    font-weight: 500;
+  }
+}
+
 @media (max-width: 520px) {
+  .site-header nav a[href$="#contact"] { right: 24px; }
   .container { padding-inline: 24px; }
-  .header-inner {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 12px;
-    padding-block: 20px 16px;
-  }
-  .site-header nav { gap: 8px 16px; }
-  .intro {
-    display: flex;
-    flex-direction: column;
-    gap: 24px;
-    padding: 32px 0;
-  }
-  .portrait { order: -1; width: 100px; margin: 0; }
-  .intro h1 { font-size: 30px; }
+  .intro { padding: 24px 0; }
   .content-section {
     grid-template-columns: minmax(0, 1fr);
     gap: 20px;
@@ -326,7 +333,7 @@ a:focus-visible {
   html { scroll-behavior: auto; }
 }
 
-/* Research links and the two masks from the teaching example. */
+/* Research entries and the matrix demo’s static fallback. */
 .feature-links { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-top: 16px; font-size: 14px; }
 .research-feature {
   display: grid;
@@ -376,6 +383,17 @@ a:focus-visible {
   .intro-bio, .intro-links { grid-column: 1 / -1; }
   .intro-links { margin-top: 12px; }
   .portrait { grid-area: 1 / 2 / 3 / 3; width: 74px; margin-top: 4px; }
+  .intro h1 { line-height: 1.2; }
+  .intro-bio { line-height: 1.55; }
+  .intro-links { gap: 6px 20px; }
+  #research { padding-top: 22px; gap: 14px; }
+}
+@media (max-width: 374px) {
+  .site-header .header-inner { padding-inline: 14px; }
+  .site-header nav a { font-size: 13px; }
+  .site-header nav a[href$="#contact"] { right: 14px; }
+  .intro { grid-template-columns: minmax(0, 1fr) 60px; }
+  .portrait { width: 60px; }
 }
 @media (pointer: coarse) {
   .feature-links a { display: flex; gap: 4px; align-items: center; min-height: 44px; }

@@ -1,7 +1,6 @@
 .case-study { font-variant-numeric: tabular-nums; }
 .case-study h1 { text-wrap: balance; }
 .case-study .note-deck + .note-deck { margin-top: 12px; }
-.case-study .feature-links { margin-top: 20px; }
 .case-study .note-body section { padding-top: 28px; border-top: 1px solid var(--line); }
 .case-study .note-body h2 { font-size: 23px; text-wrap: balance; }
 .case-study .note-detail { border: none; padding: 0; margin-top: 18px; }
@@ -131,8 +130,6 @@
 }
 @media (max-width: 570px) {
   .case-study .note-header { margin-bottom: 22px; }
-  .case-study .feature-links { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
-  .case-study .feature-links a { min-height: 38px; display: flex; align-items: center; }
   .case-study .note-body h2 { font-size: 21px; }
   .case-study .note-body section { padding-top: 22px; }
   .control-grid { gap: 9px 12px; }
@@ -156,7 +153,7 @@
 @media (max-width: 370px) {
   .case-study .note-table, .case-study .note-table small { font-size: 12px; }
   .note-page { padding-inline: 16px; }
-  .control-grid, .case-study .feature-links { font-size: 12px; }
+  .control-grid { font-size: 12px; }
   .goal { font-size: 13px; }
   .goal .choices span { padding-inline: 4px; gap: 5px; text-wrap: balance; }
   #study .missing-label { font-size: 0; }

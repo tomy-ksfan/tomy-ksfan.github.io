@@ -6,7 +6,7 @@ Source for [tomy-ksfan.github.io](https://tomy-ksfan.github.io/), a responsive a
 
 - `index.html` — page content and metadata
 - `styles.css` — minimal responsive layout
-- `research.css` — homepage research question, topic labels and links between research cases
+- `research.css` and `research.js` — shared research navigation, section tracking, and links between the three studies
 - `files/` — optimized portrait and social sharing image
 - `lab/matrix-completion/` — research case, teaching simulation, aggregate results and their offline generators
 - `lab/digital-twin/` — interactive 3D forging simulation, innovation diagnostics, plan comparison and Kalman teaching example
@@ -25,7 +25,20 @@ Open [the homepage](http://127.0.0.1:4173/), [matrix completion](http://127.0.0.
 
 For the [digital twin case](http://127.0.0.1:4173/lab/digital-twin/), jump to [the 3D viewer](http://127.0.0.1:4173/lab/digital-twin/#experiment), [uncertainty diagnostics](http://127.0.0.1:4173/lab/digital-twin/#diagnostics), [the four plans](http://127.0.0.1:4173/lab/digital-twin/#plans) or [the Kalman example](http://127.0.0.1:4173/lab/digital-twin/#update).
 
-The homepage preview and “Explore in 3D” open [round 15](http://127.0.0.1:4173/lab/digital-twin/?round=15#experiment), matching the picture. The case study still starts at round 3. Both matrix previews open the teaching simulation. “View study results” jumps directly to the separate matrix-size experiment.
+The homepage preview and “Explore in 3D” open [round 15](http://127.0.0.1:4173/lab/digital-twin/?round=15#experiment), matching the picture. The case study still starts at round 3. The matrix chart and “View study results” open the four-size study. “Try the teaching demo” opens the separate ratings example.
+
+### Research navigation and sharing
+
+The homepage bars show the relative reduction in mean missing-entry RMSE on a common 0–20% scale, calculated from the four rows in `study.csv` with an 80% target missing rate. Each row uses 50 paired runs. The range 6.53%–17.09% spans four matrix sizes. The 4.5% result belongs to the teaching demo’s less frequently rated genre.
+
+The three cases link directly to related sections of the other two cases. On small screens, “Sections” opens a menu and Escape closes it. Without JavaScript, the section links stay visible in the page. The forging viewer keeps incoming links aligned after its geometry arrives unless the visitor has started navigating. “Projects” retains the original `#work` anchor.
+
+Each case has a 1200 × 630 PNG for Open Graph and Twitter cards. The figures are drawn offline from the public round-15 mesh and round summaries, the four matrix-size comparisons, and steps 55–70 of the rule-controlled Toy Car runs. No social platform scripts run on the site. Run the following from the site root. The PNG check uses NumPy 1.26.4 and Matplotlib 3.8.3 with the Agg backend. Fonts or renderer versions may change the encoded bytes. Omit `--check` to regenerate the three figures, then review the plots and their text alternatives.
+
+```sh
+node --experimental-default-type=module --test scripts/*.test.js
+python3 -B scripts/share_figures.py --check
+```
 
 ### Comparing sensor updates
 
@@ -126,4 +139,4 @@ The regression figure uses the five illustrative observations in the article. It
 
 The layout uses the original white, charcoal, and teal palette. The desktop frame is capped at 1120px, homepage text at 670px, and note articles at 760px to reduce side whitespace. Body text is 16px on the homepage and 17px in notes, with 1.8 line spacing for paragraphs. Smaller screens use responsive gutters and retain the larger body text. Copy and spacing refinements were guided by [unslop](https://github.com/heydamir/unslop), created by Damir Sokolovsky ([@heydamir](https://x.com/heydamir)), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
-The Toy Car charts were reviewed using the scientific visualization guidance and palette checks from Kassis, T., Agarwal, V., He, Y., Patel, D., & Brueckner, A. M. (2026). [Scientific Agent Skills: A Library of Procedural Knowledge for Research Agents](https://doi.org/10.48550/arXiv.2609.00065).
+The research figures and link previews were reviewed using the scientific visualization guidance and palette checks from Kassis, T., Agarwal, V., He, Y., Patel, D., & Brueckner, A. M. (2026). [Scientific Agent Skills: A Library of Procedural Knowledge for Research Agents](https://doi.org/10.48550/arXiv.2609.00065).

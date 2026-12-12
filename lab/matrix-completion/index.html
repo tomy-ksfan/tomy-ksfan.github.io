@@ -13,15 +13,23 @@
   <meta property="og:url" content="https://tomy-ksfan.github.io/lab/matrix-completion/">
   <meta property="og:site_name" content="Kai-Shiang (Tomy) Fan">
   <meta property="og:title" content="If 80% of the data is missing, does it matter which 80%?">
-  <meta property="og:description" content="An interactive matrix completion example and a comparison of weighted and unweighted estimates.">
-  <meta property="og:image" content="https://tomy-ksfan.github.io/files/og-card.jpg">
-  <meta property="og:image:alt" content="Kai-Shiang (Tomy) Fan — statistics, machine learning, and Bayesian modeling">
+  <meta property="og:description" content="At an 80% target missing rate, weighting reduced mean error on missing entries by 6.53%–17.09% across four matrix sizes. Explore the study and a separate film ratings demo.">
+  <meta property="og:image" content="https://tomy-ksfan.github.io/lab/matrix-completion/share.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="At an 80% target missing rate, mean RMSE fell by 6.53%, 9.32%, 17.09% and 14.33% for square matrices of size 80, 100, 200 and 400.">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="stylesheet" href="../../styles.css?v=20261212-twin">
-  <link rel="stylesheet" href="../../research.css?v=20261212-cases">
-  <link rel="stylesheet" href="matrix.css?v=20261212-decisions">
+  <meta name="twitter:title" content="If 80% of the data is missing, does it matter which 80%?">
+  <meta name="twitter:description" content="At an 80% target missing rate, weighting reduced mean error on missing entries by 6.53%–17.09% across four matrix sizes. Explore the study and a separate film ratings demo.">
+  <meta name="twitter:image" content="https://tomy-ksfan.github.io/lab/matrix-completion/share.png">
+  <meta name="twitter:image:alt" content="At an 80% target missing rate, mean RMSE fell by 6.53%, 9.32%, 17.09% and 14.33% for square matrices of size 80, 100, 200 and 400.">
+  <link rel="stylesheet" href="../../styles.css?v=20261213-research">
+  <link rel="stylesheet" href="../../research.css?v=20261213-research">
+  <link rel="stylesheet" href="matrix.css?v=20261213-research">
   <script defer src="demo-data.js?v=20261212-matrix"></script>
   <script defer src="matrix.js?v=20261212-decisions"></script>
+  <script defer src="../../research.js?v=20261213-research"></script>
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -31,7 +39,7 @@
       <nav aria-label="Primary navigation">
         <a href="../../#research" aria-current="page">Research</a>
         <a href="../../#experience">Experience</a>
-        <a href="../../#work">Work</a>
+        <a href="../../#work">Projects</a>
         <a href="../../#education">Education</a>
         <a href="../../#notes">Notes</a>
         <a href="../../#contact">Contact</a>
@@ -44,19 +52,35 @@
       <header class="note-header">
         <h1 id="question">If 80% of the data is missing, does it matter which 80%?</h1>
         <p class="note-meta">Matrix completion · Research in progress</p>
-        <p class="note-deck">Suppose one group of viewers mostly rates comedies and another mostly rates dramas. How well can we predict what each group would think of the other genre?</p>
-        <p class="note-deck">In a teaching example with 80% of ratings missing, weighting reduced the error for the less frequently rated genre by 4.5%. Across all missing ratings, the error barely changed. I would decide which predictions matter most before choosing a method.</p>
-        <nav class="feature-links" aria-label="In this case study">
-          <a href="#experiment">Try the simulation</a>
-          <a href="#priority">Choose what to score</a>
-          <a href="#decisions">Research decisions</a>
-          <a href="#results">Study results</a>
-        </nav>
+        <p class="note-deck">Suppose fans of comedies rarely rate dramas. Can we use their few drama ratings to predict what the rest of the group would like? I explored this question in two simulations.</p>
+        <div class="matrix-paths">
+          <a href="#experiment">
+            <strong>Teaching demo <span aria-hidden="true">→</span></strong>
+            <span>Change which films get rated. With known sampling probabilities, weighting cut error by 4.5% for the less frequently rated genre. Overall error barely changed.</span>
+          </a>
+          <a href="#results">
+            <strong>Matrix-size study <span aria-hidden="true">→</span></strong>
+            <span>Compare four sizes at an 80% target missing rate. With estimated probabilities, weighting cut mean error on missing entries by 6.53%–17.09%.</span>
+          </a>
+        </div>
       </header>
+      <nav class="case-nav" aria-label="In this case study">
+        <button type="button" aria-expanded="false" aria-controls="case-sections" hidden>
+          <span class="current-section">In this study</span>
+          <span class="section-toggle">Sections</span>
+        </button>
+        <div id="case-sections">
+          <a href="#experiment">Teaching demo</a>
+          <a href="#priority">Scoring</a>
+          <a href="#decisions">Weighting</a>
+          <a href="#results">Study results</a>
+          <a href="#related">Related research</a>
+        </div>
+      </nav>
 
       <div class="note-body">
         <section id="experiment" aria-labelledby="demo-title">
-          <h2 id="demo-title">Which entries do we see?</h2>
+          <h2 id="demo-title">Teaching demo · Which films get rated?</h2>
           <p>Each row represents a viewer and each column a film. In this teaching simulation, change the sampling pattern and compare the unweighted fit with inverse probability weighting (IPW).</p>
 
           <div id="fallback">
@@ -192,8 +216,8 @@
         </section>
 
         <section id="results" aria-labelledby="results-title">
-          <h2 id="results-title">How did matrix size affect the error?</h2>
-          <p>In a separate simulation with four groups, I estimated the observation probabilities from the data. At a target missing rate of 80%, both methods had smaller errors as the matrices grew. The relative reduction with IPW was largest at 200 × 200 (17.09%) and fell to 14.33% at 400 × 400.</p>
+          <h2 id="results-title">Study results · How did matrix size affect the error?</h2>
+          <p>In this four-group simulation, I estimated observation probabilities from the data. At an 80% target missing rate, inverse probability weighting (IPW) reduced mean RMSE on missing entries by 6.53%–17.09% relative to the unweighted fit. The reduction peaked at 200 × 200 and fell to 14.33% at 400 × 400.</p>
           <div id="study-picker" hidden>
             <label for="comparison">Compare</label>
             <select id="comparison">
@@ -229,6 +253,7 @@
               <tr data-n="400" data-rate="80"><th scope="row">400<small>80%</small></th><td>0.05657<small>±0.00090</small><i style="width:22.627%"></i></td><td>0.04846<small>±0.00040</small><i style="width:19.385%"></i></td><td>−0.00811<small>±0.00054</small></td><td>14.33%</td></tr>
             </tbody>
           </table>
+          <p class="fine">For each size I averaged the root mean squared error (RMSE) over 50 paired runs. The <a href="#experiment">teaching demo</a> uses known probabilities. Its 4.5% figure covers only the less frequently rated genre.</p>
           <p id="study-help" class="fine">The first column gives the matrix size <i>n</i> and target percentage missing. The baseline is the unweighted fit. Bars show mean RMSE from 0 to 0.25. Difference is IPW minus baseline, so negative values favor IPW. Drop is the percentage reduction from the baseline. Each ± value is one Monte Carlo standard error.</p>
           <p id="paired-example">At 200 × 200 with 80% missing, IPW lowered mean RMSE by 0.01616. To see how much this comparison varies across simulations, I calculated the difference within each run. The standard deviation of those 50 differences divided by √50 gives a Monte Carlo standard error of 0.00092.</p>
           <details class="note-detail">
@@ -240,9 +265,15 @@
           <p class="download"><a href="study.csv" download>Download the study results (CSV)</a></p>
         </section>
       </div>
-      <nav class="note-end case-links" aria-label="More research">
-        <a href="../../#research"><span aria-hidden="true">←</span> Back to featured research</a>
-        <a href="../../lab/digital-twin/">Checking uncertainty in a digital twin <span aria-hidden="true">→</span></a>
+      <nav id="related" class="note-end case-links" aria-label="More research">
+        <div class="related-head">
+          <h2>Related research</h2>
+          <a href="../../#research">All research <span aria-hidden="true">↑</span></a>
+        </div>
+        <div class="related-list">
+          <a href="../digital-twin/#diagnostics"><strong>Bayesian digital twins <span aria-hidden="true">→</span></strong><span>Can an overall score hide uncertainty in a few directions?</span></a>
+          <a href="../toy-car/#results"><strong>Toy Car Digital Twin <span aria-hidden="true">→</span></strong><span>Does a smaller error mean a more reliable interval?</span></a>
+        </div>
       </nav>
     </article>
   </main>
