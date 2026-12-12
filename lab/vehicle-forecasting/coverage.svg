@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="146" viewBox="0 0 256 146" role="img" aria-labelledby="title desc">
+  <title id="title">Coverage of 90% prediction intervals for lateral position</title>
+  <desc id="desc">Across 192 forecasts from 64 simulated trajectories, the interval contained 163 readings at step 1 (84.9%) and 61 at step 32 (31.8%). All 32 horizons fell below the 90% target. The vertical scale runs from 0 to 100 percent.</desc>
+  <rect width="256" height="146" fill="#fff"/>
+  <!-- x = 14 + 228 * (step - 1) / 31, y = 122 - 110 * covered_90 / 192. -->
+  <path d="M14 67H242 M14 122H242" stroke="#d3dedf"/>
+  <path d="M14 23H242" stroke="#a3471d" stroke-width="1.4" stroke-dasharray="5 4"/>
+  <polyline points="
+    14.00,28.61 21.35,30.33 28.71,32.05 36.06,30.33 43.42,30.33 50.77,26.90 58.13,27.47 65.48,26.32
+    72.84,32.05 80.19,35.49 87.55,35.49 94.90,35.49 102.26,34.92 109.61,37.78 116.97,39.50 124.32,44.66
+    131.68,46.95 139.03,50.39 146.39,56.69 153.74,58.41 161.10,61.84 168.45,64.71 175.81,68.15 183.16,67.00
+    190.52,72.16 197.87,72.73 205.23,79.03 212.58,80.18 219.94,82.47 227.29,82.47 234.65,89.92 242.00,87.05"
+    fill="none" stroke="#195965" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M14 34V41 M242 64V81" stroke="#6a929a" stroke-width="1.25"/>
+  <g fill="#195965" stroke="#fff" stroke-width="1.4">
+    <circle cx="14" cy="28.61" r="4.1"/>
+    <circle cx="242" cy="87.05" r="4.1"/>
+  </g>
+  <g font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#53626a">
+    <text x="242" y="15" text-anchor="end" fill="#a3471d">90% target</text>
+    <g font-size="15" font-weight="bold" fill="#195965">
+      <text x="12" y="56">84.9%</text>
+      <text x="244" y="58" text-anchor="end">31.8%</text>
+    </g>
+    <text x="14" y="82">50%</text>
+    <text x="14" y="116">0%</text>
+    <text x="14" y="140">Step 1</text>
+    <text x="242" y="140" text-anchor="end">Step 32</text>
+  </g>
+</svg>

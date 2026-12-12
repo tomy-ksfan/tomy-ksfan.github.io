@@ -10,6 +10,7 @@ Source for [tomy-ksfan.github.io](https://tomy-ksfan.github.io/), a responsive a
 - `files/` — optimized portrait and social sharing image
 - `lab/matrix-completion/` — research case, teaching simulation, aggregate results and their offline generators
 - `lab/digital-twin/` — interactive 3D forging simulation, innovation diagnostics, plan comparison and Kalman teaching example
+- `lab/vehicle-forecasting/` — vehicle sensor forecasts, interval coverage and model comparisons from a simulation pilot
 - `notes/linear-regression/` — introductory note and its example figures
 
 ## Local preview
@@ -82,6 +83,22 @@ python3 -B lab/digital-twin/export_viewer.py "/path/to/recovered-run" --check
 
 Omit `--check` to rebuild the files from this archive. Recheck the static example and captions before changing the source run. Keep research inputs, models, action vectors, full-precision coordinates and internal paths outside the website.
 
+## Vehicle forecasting
+
+Explore [coverage across the test set](http://127.0.0.1:4173/lab/vehicle-forecasting/#experiment), [one forecast](http://127.0.0.1:4173/lab/vehicle-forecasting/?view=interval&sensor=lateral_position&step=20#experiment) or [all four sensors together](http://127.0.0.1:4173/lab/vehicle-forecasting/?view=models&sensor=overall&step=20#experiment). Click the plot, move the slider or use the step buttons. “Copy view link” records the view, sensor and step. The table below the plot lists all 32 horizons. Without JavaScript the six original lateral position checkpoints and downloads remain available.
+
+The pilot used one training seed and held out 64 simulated drives. Forecasts started at steps 16, 40 and 64 on each drive. This gives 192 correlated windows at each horizon from 0.05 to 1.60 seconds. The learned state-space model used 64 draws per window. Each 90% interval covers one sensor at one horizon. Its bounds are the 5th and 95th percentiles of the draws.
+
+- `metrics.csv` contains 128 per-sensor summaries and 32 combined scores. Coverage is a fraction. Mean interval width and RMSE use meters for lateral position, radians for heading error, m/s for speed and m/s² for the slip proxy. Combined MSE uses errors divided by the training standard deviation of each sensor before squaring and averaging.
+- `forecast-data.js` adds one illustration from the first test drive starting at step 16. The readings, forecast means and interval endpoints are rounded to five decimals. The exporter checks all 128 interval classifications after rounding. The other individual windows, controls, model weights and original research files stay outside the site.
+
+Run the first command with the repository alone. It checks the public fields, the example, the CSV, the static table, the homepage chart and model rankings. The second command requires NumPy and the archived pilot directory. It checks the three input file hashes, recomputes all horizons from saved predictions, compares the six reported horizons with the original metrics and verifies both data files byte for byte. Omit `--check` to rebuild them.
+
+```sh
+node --experimental-default-type=module --test scripts/vehicle-forecasting.test.js
+python3 -B lab/vehicle-forecasting/export_forecasts.py "/path/to/pilot_01" --check
+```
+
 ## Adding a research case
 
 Use the matrix completion article as a starting point. Specify which results readers can check with public inputs. Link to a related case at the end. Preserve the existing heading hierarchy, keyboard navigation and relative links. Add a homepage link and a canonical URL in `sitemap.xml`. Include a static explanation and a readable alternative to any interactive result.
@@ -108,3 +125,5 @@ The regression figure uses the five illustrative observations in the article. It
 ## Design notes
 
 The layout uses the original white, charcoal, and teal palette. The desktop frame is capped at 1120px, homepage text at 670px, and note articles at 760px to reduce side whitespace. Body text is 16px on the homepage and 17px in notes, with 1.8 line spacing for paragraphs. Smaller screens use responsive gutters and retain the larger body text. Copy and spacing refinements were guided by [unslop](https://github.com/heydamir/unslop), created by Damir Sokolovsky ([@heydamir](https://x.com/heydamir)), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+The vehicle forecast charts were reviewed using the scientific visualization guidance and palette checks from Kassis, T., Agarwal, V., He, Y., Patel, D., & Brueckner, A. M. (2026). [Scientific Agent Skills: A Library of Procedural Knowledge for Research Agents](https://doi.org/10.48550/arXiv.2609.00065).

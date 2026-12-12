@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#ffffff">
 
   <title>Kai-Shiang (Tomy) Fan | Statistics Ph.D. Student at Ohio State</title>
-  <meta name="description" content="Tomy Fan is a Statistics Ph.D. student at Ohio State studying uncertainty quantification, Bayesian digital twins, and statistical learning with missing data.">
+  <meta name="description" content="Tomy Fan is a Statistics Ph.D. student at Ohio State studying Bayesian digital twins, missing data and uncertainty in sensor forecasts.">
   <link rel="canonical" href="https://tomy-ksfan.github.io/">
   <link rel="icon" type="image/webp" href="files/headshot.webp">
 
@@ -14,14 +14,14 @@
   <meta property="og:url" content="https://tomy-ksfan.github.io/">
   <meta property="og:site_name" content="Kai-Shiang (Tomy) Fan">
   <meta property="og:title" content="Kai-Shiang (Tomy) Fan | Statistics Ph.D. Student at Ohio State">
-  <meta property="og:description" content="When can we trust a model enough to act on its predictions? Explore a forging simulation in 3D and see how uneven sampling affects predictions for missing ratings.">
+  <meta property="og:description" content="When can we trust a prediction? Explore a 3D forging simulation, missing film ratings and the limits of vehicle sensor forecasts.">
   <meta property="og:image" content="https://tomy-ksfan.github.io/files/og-card.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Kai-Shiang (Tomy) Fan — statistics, machine learning, and Bayesian modeling">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Kai-Shiang (Tomy) Fan | Statistics Ph.D. Student at Ohio State">
-  <meta name="twitter:description" content="When can we trust a model enough to act on its predictions? Explore a forging simulation in 3D and see how uneven sampling affects predictions for missing ratings.">
+  <meta name="twitter:description" content="When can we trust a prediction? Explore a 3D forging simulation, missing film ratings and the limits of vehicle sensor forecasts.">
   <meta name="twitter:image" content="https://tomy-ksfan.github.io/files/og-card.jpg">
   <meta name="twitter:image:alt" content="Kai-Shiang (Tomy) Fan — statistics, machine learning, and Bayesian modeling">
 
@@ -36,7 +36,7 @@
       "url": "https://tomy-ksfan.github.io/",
       "image": "https://tomy-ksfan.github.io/files/headshot.webp",
       "jobTitle": "Statistics Ph.D. Student and Graduate Researcher",
-      "knowsAbout": ["Uncertainty quantification", "Bayesian digital twins", "Statistical learning", "Matrix completion"],
+      "knowsAbout": ["Uncertainty quantification", "Bayesian digital twins", "Statistical learning", "Matrix completion", "Time-series forecasting"],
       "affiliation": {
         "@type": "CollegeOrUniversity",
         "name": "The Ohio State University"
@@ -147,6 +147,23 @@
             </figure>
           </a>
         </article>
+        <article class="research-feature">
+          <div>
+            <p class="research-topic">Vehicle forecasting · Prediction intervals</p>
+            <h3><a href="lab/vehicle-forecasting/">How far ahead can we trust a forecast?</a></h3>
+            <p>I tested a model on 64 simulated drives. Its 90% prediction intervals for lateral position covered 84.9% of readings one step ahead and just 31.8% at 32 steps, even as the intervals widened on average.</p>
+            <div class="feature-links">
+              <a class="feature-primary" href="lab/vehicle-forecasting/#experiment">Explore forecasts <span aria-hidden="true">→</span></a>
+              <a href="lab/vehicle-forecasting/?view=models#experiment">Compare models</a>
+            </div>
+          </div>
+          <a class="research-preview" href="lab/vehicle-forecasting/#experiment" aria-label="Explore vehicle forecasts over 32 steps">
+            <figure class="billet-preview">
+              <img src="lab/vehicle-forecasting/coverage.svg" alt="Lateral position coverage starts at 84.9% and ends at 31.8%, below the 90% target." width="256" height="146">
+              <figcaption>Coverage of 90% prediction intervals for lateral position.</figcaption>
+            </figure>
+          </a>
+        </article>
       </div>
     </section>
 
@@ -160,7 +177,7 @@
           <div>
             <h3>The Ohio State University</h3>
             <p class="entry-role">Graduate Researcher · Department of Statistics</p>
-            <p>I built a Python pipeline to extract the billet’s shape before and after each hit from 1,847 forging simulations. In a separate study, I trained a state-space model in PyTorch to forecast vehicle motion and evaluated prediction interval coverage on 64 held-out simulated trajectories.</p>
+            <p>I built a Python pipeline to extract the billet’s shape before and after each hit from 1,847 forging simulations. In a separate study, I trained a state-space model in PyTorch and <a href="lab/vehicle-forecasting/">tested its vehicle sensor forecasts</a> on 64 held-out simulated trajectories.</p>
           </div>
         </li>
         <li>
