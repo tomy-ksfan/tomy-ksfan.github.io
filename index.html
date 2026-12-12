@@ -26,7 +26,7 @@
   <meta name="twitter:image:alt" content="Kai-Shiang (Tomy) Fan — statistics, machine learning, and Bayesian modeling">
 
   <link rel="stylesheet" href="styles.css?v=20261212-twin">
-  <link rel="stylesheet" href="research.css?v=20261212-3d2">
+  <link rel="stylesheet" href="research.css?v=20261212-p13">
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -115,19 +115,19 @@
             <h3><a href="lab/digital-twin/">How does a digital twin track a changing shape?</a></h3>
             <p>I connected a forging simulator to a controller that plans four hits ahead. In one 30-hit run, a Kalman filter used sensor readings to improve the shape estimate in 16 rounds.</p>
             <div class="feature-links">
-              <a href="lab/digital-twin/" aria-label="Read the case study on Bayesian digital twins">Read the case study <span aria-hidden="true">→</span></a>
-              <a href="lab/digital-twin/#experiment">Explore in 3D</a>
-              <a href="lab/digital-twin/#diagnostics">Check uncertainty</a>
-              <a href="lab/digital-twin/#update">Adjust sensor noise</a>
+              <a class="feature-primary" href="lab/digital-twin/?round=15#experiment">Explore in 3D <span aria-hidden="true">→</span></a>
+              <a href="lab/digital-twin/" aria-label="Read the case study on Bayesian digital twins">Read the case study</a>
             </div>
           </div>
-          <figure class="billet-preview">
-            <div class="billet-view">
-              <img src="lab/digital-twin/surfaces/15.webp" width="1080" height="480" alt="The estimated billet has a narrow center and thicker ends.">
-              <img src="lab/digital-twin/surfaces/target.svg" width="1080" height="480" alt="">
-            </div>
-            <figcaption>Estimated shape after 15 hits. The dashed outline marks the target.</figcaption>
-          </figure>
+          <a class="research-preview" href="lab/digital-twin/?round=15#experiment" aria-label="Explore the estimated billet shape in 3D after 15 hits">
+            <figure class="billet-preview">
+              <div class="billet-view">
+                <img src="lab/digital-twin/surfaces/15.webp" width="1080" height="480" alt="The estimated billet has a narrow center and thicker ends.">
+                <img src="lab/digital-twin/surfaces/target.svg" width="1080" height="480" alt="">
+              </div>
+              <figcaption>Estimated shape after 15 hits. The dashed outline marks the target.</figcaption>
+            </figure>
+          </a>
         </article>
         <article class="research-feature">
           <div>
@@ -135,16 +135,17 @@
             <h3><a href="lab/matrix-completion/">If 80% of the data is missing, does it matter which 80%?</a></h3>
             <p>I compared two ways to predict missing film ratings. In a teaching simulation, weighting reduced the error outside each group’s usual genre by 4.5% while the overall error barely changed.</p>
             <div class="feature-links">
-              <a href="lab/matrix-completion/" aria-label="Read the case study on matrix completion">Read the case study <span aria-hidden="true">→</span></a>
-              <a href="lab/matrix-completion/#experiment">Try the simulation</a>
-              <a href="lab/matrix-completion/#priority">Choose what to score</a>
+              <a class="feature-primary" href="lab/matrix-completion/#experiment">Try the simulation <span aria-hidden="true">→</span></a>
+              <a href="lab/matrix-completion/#results">View study results</a>
             </div>
           </div>
-          <figure class="mask-pair">
-            <div><img src="lab/matrix-completion/uniform.svg" width="120" height="120" alt="Observed cells scattered across the matrix.">Uniform</div>
-            <div><img src="lab/matrix-completion/block.svg" width="120" height="120" alt="More cells observed in the upper left and lower right.">By block</div>
-            <figcaption>Each sample shows 320 of 1,600 entries.</figcaption>
-          </figure>
+          <a class="research-preview" href="lab/matrix-completion/#experiment" aria-label="Try the matrix completion simulation with uniform or block sampling">
+            <figure class="mask-pair">
+              <div><img src="lab/matrix-completion/uniform.svg" width="120" height="120" alt="Observed cells scattered across the matrix.">Uniform</div>
+              <div><img src="lab/matrix-completion/block.svg" width="120" height="120" alt="More cells observed in the upper left and lower right.">By block</div>
+              <figcaption>Each sample shows 320 of 1,600 entries.</figcaption>
+            </figure>
+          </a>
         </article>
       </div>
     </section>

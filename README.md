@@ -24,6 +24,21 @@ Open [the homepage](http://127.0.0.1:4173/), [matrix completion](http://127.0.0.
 
 For the [digital twin case](http://127.0.0.1:4173/lab/digital-twin/), jump to [the 3D viewer](http://127.0.0.1:4173/lab/digital-twin/#experiment), [uncertainty diagnostics](http://127.0.0.1:4173/lab/digital-twin/#diagnostics), [the four plans](http://127.0.0.1:4173/lab/digital-twin/#plans) or [the Kalman example](http://127.0.0.1:4173/lab/digital-twin/#update).
 
+The homepage preview and “Explore in 3D” open [round 15](http://127.0.0.1:4173/lab/digital-twin/?round=15#experiment), matching the picture. The case study still starts at round 3. Both matrix previews open the teaching simulation. “View study results” jumps directly to the separate matrix-size experiment.
+
+### Comparing sensor updates
+
+Choose round 1, 3 or 15 to compare the error maps from the same camera position. The examples reset the camera and divider. For any of the 30 hits, select Estimate or Error map and choose Compare. Drag either surface to turn both. At 665 CSS pixels or less, drag the divider to reveal the two surfaces. With the divider focused, use the arrow keys, Page Up, Page Down, Home or End. Both maps use the same fixed color scale. The displayed change in RMSE uses the unrounded round summaries.
+
+“Copy view link” pauses playback and saves the round, layer, applicable update stage, outline, comparison split and camera in the URL. If clipboard access is unavailable, the viewer selects the link for manual copying. The link opens on the host where it was created. Use a public page when sharing outside the local preview. Try [round 3 before and after](http://127.0.0.1:4173/lab/digital-twin/?round=3&layer=error&stage=compare#experiment). The three charts share the selected round. Plan weights and the teaching example remain independent of the view link.
+
+Run the display and URL checks from the site root with Node.js 21.7 or later. These checks cover the view parameters and round selection. Verify rotation, clipping, clipboard behavior and keyboard controls in the browser as well.
+
+```sh
+node --experimental-default-type=module --test scripts/portfolio-view-state.test.js
+python3 -B lab/digital-twin/check_rounds.py
+```
+
 ## Matrix completion
 
 The case separates a teaching simulation with known probabilities from a study that estimates the probabilities. In [the scoring comparison](http://127.0.0.1:4173/lab/matrix-completion/#priority), changing the goal keeps the data, the fitted values and the selected cell fixed. It switches between all missing ratings and the two off-diagonal blocks. For this example the simpler fit is preferred when the absolute gap is smaller than one paired Monte Carlo standard error. Otherwise the example favors lower mean RMSE. Under uniform sampling the predictions coincide.

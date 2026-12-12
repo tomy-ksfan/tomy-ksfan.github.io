@@ -20,10 +20,10 @@
   <link rel="stylesheet" href="../../styles.css?v=20261212-twin">
   <link rel="stylesheet" href="../../research.css?v=20261212-3d2">
   <link rel="stylesheet" href="twin.css?v=20261212-cases">
-  <link rel="stylesheet" href="viewer.css?v=20261212-3d2">
+  <link rel="stylesheet" href="viewer.css?v=20261212-compare">
   <link rel="stylesheet" href="update.css?v=20261212-twin">
   <script defer src="rounds.js?v=20261212-twin"></script>
-  <script defer src="twin.js?v=20261212-3d2"></script>
+  <script defer src="twin.js?v=20261212-compare"></script>
   <script defer src="update.js?v=20261212-twin"></script>
 </head>
 <body>
@@ -61,7 +61,26 @@
       <div class="note-body">
         <section id="experiment" aria-labelledby="run-title">
           <h2 id="run-title">Follow the shape through 30 hits</h2>
-          <p>The true shape is the metal’s surface in the simulation. The target is the shape we want to make. The twin estimates the surface from noisy measurements after each hit.</p>
+          <p>Does a sensor reading always help? Compare the estimates before and after an update. The error map shows the distance to the true surface in the simulation.</p>
+          <div class="view-examples" id="view-examples" hidden>
+            <div class="example-head">
+              <span id="examples-title">Compare sensor updates</span>
+              <button type="button" class="text-action" id="copy-view" aria-label="Copy view link">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                  <path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l2-2"/>
+                </svg>
+                <span id="copy-label" role="status">Copy view link</span>
+              </button>
+            </div>
+            <label id="copy-fallback" hidden>Copy this link to share the current view
+              <input type="text" id="view-link" readonly>
+            </label>
+            <div class="example-buttons" role="group" aria-labelledby="examples-title">
+              <button type="button" data-round="1"><strong>Round 1</strong> Error falls</button>
+              <button type="button" data-round="3"><strong>Round 3</strong> Error rises</button>
+              <button type="button" data-round="15"><strong>Round 15</strong> Halfway</button>
+            </div>
+          </div>
           <div class="run-controls" hidden>
             <div class="round-head">
               <label for="round">Round <strong id="round-number">3</strong> of 30</label>
@@ -89,10 +108,17 @@
                   <button type="button" id="reset-view" title="Reset camera">Reset view</button>
                 </div>
               </div>
-              <canvas id="surface-3d" role="img" tabindex="0" aria-label="3D billet" aria-describedby="view-keys view-caption"></canvas>
+              <div class="pair-labels" aria-hidden="true"><span>Before update</span><span>After update</span></div>
+              <div id="scene">
+                <canvas id="surface-3d" role="img" tabindex="0" aria-label="3D billet" aria-describedby="view-keys view-caption"></canvas>
+                <canvas id="surface-after" role="img" aria-label="Updated billet" aria-describedby="view-caption"></canvas>
+                <div id="divider" tabindex="0" role="slider" aria-label="Reveal the surface before the update" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+                  <span aria-hidden="true">↔</span>
+                </div>
+              </div>
               <div class="view-hint" aria-hidden="true">
                 <span class="scale"><i id="size-bar"></i><span id="size-label">20 mm</span></span>
-                <span>Drag to rotate</span>
+                <span id="orbit-hint">Drag to rotate</span>
               </div>
               <span class="sr-hint" id="view-keys">Use the arrow keys to rotate, plus and minus to zoom, and Home to reset. You can also drag or pinch.</span>
             </div>
@@ -101,10 +127,11 @@
               <div class="ramp"></div>
               <div class="legend-ticks"><span>0</span><span>0.05</span><span>0.10</span><span>0.15</span><span>≥0.20</span></div>
             </div>
-            <fieldset id="update-stage" aria-label="Estimate before or after using the sensor reading">
-              <legend>Surface estimation RMSE</legend>
-              <label><input type="radio" name="stage" value="before"><span>Before update <strong id="rmse-before"></strong></span></label>
-              <label><input type="radio" name="stage" value="after" checked><span>After update <strong id="rmse-after"></strong></span></label>
+            <fieldset id="update-stage">
+              <legend>Surface RMSE</legend>
+              <label><input type="radio" name="stage" value="before"><span>Before <strong id="rmse-before"></strong></span></label>
+              <label><input type="radio" name="stage" value="after" checked><span>After <strong id="rmse-after"></strong></span></label>
+              <label><input type="radio" name="stage" value="compare"><span>Compare</span></label>
             </fieldset>
             <figcaption id="view-caption" class="fine" aria-live="polite" aria-atomic="true"></figcaption>
           </figure>

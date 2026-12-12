@@ -1,3 +1,25 @@
+.view-examples { margin: 12px 0 0; font-size: 15px; }
+.example-head, .example-buttons, #copy-view {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.example-head { font-weight: 500; margin-bottom: 4px; }
+#copy-view { font-weight: 400; padding: 0; }
+#copy-fallback:not([hidden]) { display: block; font-size: 14px; padding-bottom: 10px; }
+#view-link { width: 100%; display: block; font: inherit; border: 1px solid var(--line); padding: 8px; }
+.example-buttons { align-items: stretch; gap: 10px; }
+.example-buttons button {
+  flex: 1;
+  border-color: var(--line);
+  color: var(--muted);
+  line-height: 1.45;
+  padding: 7px 4px;
+}
+.example-buttons strong { color: var(--accent); font-weight: 600; margin-right: 6px; }
+.example-buttons button[aria-current] { background: #edf5f5; border-color: var(--accent); }
+.view-examples + .run-controls { margin-top: 14px; }
 .viewer {
   margin: 10px 0 0;
   border-bottom: 1px solid var(--line);
@@ -29,7 +51,7 @@
 .viewer .layers span { border-bottom: 2px solid var(--line); }
 .viewer .layers input:checked + span { color: var(--accent); border-color: var(--accent); font-weight: 600; }
 .viewer fieldset input:hover + span { background: #edf5f5; }
-.viewer fieldset input:focus-visible + span, #surface-3d:focus-visible {
+.viewer fieldset input:focus-visible + span, #scene canvas:focus-visible {
   outline: 3px solid #23788a;
   outline-offset: -3px;
 }
@@ -51,22 +73,49 @@
 .view-tools div { display: flex; gap: 6px; align-items: stretch; margin-left: auto; }
 .twin .view-tools button { min-width: 36px; min-height: 35px; background: #fff; padding: 2px 10px; line-height: 1.2; }
 .twin .view-tools button:not(#reset-view) { font-size: 20px; }
-#surface-3d {
+#scene { position: relative; overflow: hidden; }
+#scene canvas {
   display: block;
   width: 100%;
   height: clamp(206px, 42vw, 282px);
   touch-action: none;
   cursor: grab;
 }
-#surface-3d:active { cursor: grabbing; }
+#scene canvas:active { cursor: grabbing; }
+.pair-labels, #divider, .viewer:not(.comparing) #surface-after { display: none; }
+.comparing .pair-labels, .comparing #scene {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.comparing .pair-labels {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text);
+  text-align: center;
+  margin-top: 5px;
+}
+.comparing #scene canvas { height: 224px; }
+.comparing #scene::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 1px;
+  background: var(--line);
+  pointer-events: none;
+}
 .view-hint { font-size: 13px; padding: 0 16px 11px; }
+.scale { flex: none; white-space: nowrap; }
 #size-bar { border: solid #53666e; border-width: 0 1px 1px; height: 6px; margin-bottom: 4px; }
 .sr-hint { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 #update-stage { margin-top: 15px; }
 #update-stage legend { float: left; display: flex; align-items: center; font-size: 14px; padding: 0 18px 0 0; }
 #update-stage span { border: 1px solid #9db2b7; color: var(--accent); font-size: 14px; }
 #update-stage label:first-of-type span { border-radius: 4px 0 0 4px; }
-#update-stage label:last-of-type span { border-radius: 0 4px 4px 0; border-left: 0; }
+#update-stage label + label span { border-left: 0; }
+#update-stage label:last-of-type { flex: .68; }
+#update-stage label:last-of-type span { border-radius: 0 4px 4px 0; font-weight: 500; }
 #update-stage strong { font-weight: 600; }
 #update-stage input:checked + span { background: var(--accent); border-color: var(--accent); color: white; }
 #update-stage input:focus-visible + span { outline-offset: 2px; }
@@ -80,6 +129,56 @@
 .legend-ticks span:last-child { text-align: right; flex: 0.5; }
 .ramp { height: 9px; margin: 5px 0; border-radius: 2px; }
 @media (max-width: 665px) {
+  .example-buttons { gap: 6px; }
+  .example-buttons strong { display: block; margin: 0; }
+  .example-buttons button { font-size: 13px; padding: 6px 2px; }
+  .comparing .pair-labels { display: flex; justify-content: space-between; padding: 0 12px; font-size: 13px; }
+  .comparing #scene { display: block; }
+  .comparing #scene canvas { height: clamp(206px, 48vw, 262px); }
+  .comparing #scene::after { display: none; }
+  .comparing #surface-3d { clip-path: inset(0 calc(100% - var(--split)) 0 0); }
+  .comparing #surface-after {
+    position: absolute;
+    inset: 0;
+    clip-path: inset(0 0 0 var(--split));
+  }
+  .comparing #divider {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: var(--split);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    width: 44px;
+    transform: translateX(-50%);
+    cursor: ew-resize;
+    user-select: none;
+    touch-action: none;
+  }
+  #divider::before {
+    content: "";
+    position: absolute;
+    inset-block: 1px 8px;
+    width: 2px;
+    background: white;
+    box-shadow: 0 0 2px #122a32;
+  }
+  #divider span {
+    position: relative;
+    background: white;
+    border-radius: 50%;
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font: 22px/32px var(--sans);
+    text-align: center;
+    width: 34px;
+    margin-bottom: 6px;
+  }
+  #divider:focus-visible { outline: none; }
+  #divider:focus-visible span { outline: 3px solid #23788a; outline-offset: 1px; }
+  .comparing .view-hint { font-size: 12px; }
+  .comparing #orbit-hint { text-align: right; }
   #update-stage legend { float: none; margin-bottom: 6px; }
   #update-stage span { flex-direction: column; }
   .viewer fieldset span { font-size: 14px; }
@@ -99,6 +198,10 @@
   .twin .view-tools button { min-height: 44px; min-width: 44px; }
 }
 @media (max-width: 360px) {
+  .example-head, #copy-view, #update-stage span { font-size: 13px; }
+  .example-buttons button { font-size: 12px; }
+  .example-head { flex-wrap: wrap; gap: 0 4px; }
+  #copy-view { gap: 3px; }
   .twin .view-tools button { min-width: 38px; padding-inline: 5px; }
   .view-tools { padding-inline: 5px; }
 }

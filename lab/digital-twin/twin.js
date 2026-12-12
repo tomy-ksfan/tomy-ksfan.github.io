@@ -237,14 +237,15 @@
   get("static-nis").hidden = true;
   get("static-run").hidden = true;
   get("target").hidden = !get("overlay").checked;
-  setRound(round.valueAsNumber);
+  const first = Number(new URLSearchParams(location.search).get("round"));
+  setRound(Number.isInteger(first) && first >= 1 && first <= study.length ? first : 3);
 
   // Keep the original 30 fixed views usable even on a slow or offline connection.
   const status = get("view-status");
   status.textContent = "Loading the 3D view…";
   status.hidden = false;
-  import("./viewer.js?v=20261212-3d2")
-    .then(module => module.mount(study, pause))
+  import("./viewer.js?v=20261212-compare")
+    .then(module => module.mount(study, pause, manual))
     .then(show => {
       show(current);
       showSurface = show;
@@ -253,6 +254,7 @@
       get("frame-error").hidden = true;
       status.hidden = true;
       get("viewer").hidden = false;
+      get("view-examples").hidden = false;
       if (hadFocus) get("outline").focus({preventScroll:true});
     })
     .catch(() => {

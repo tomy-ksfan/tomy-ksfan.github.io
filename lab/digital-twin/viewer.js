@@ -1,7 +1,7 @@
 import {renderer, ramp} from "./mesh.js?v=20261212-3d2";
+import {clamp, initialCamera, limits, readView, viewURL} from "./view-state.js?v=20261212-compare";
 
 const get = id => document.getElementById(id);
-const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
 
 function decode(buffer, study) {
   const header = new Uint16Array(buffer,0,6);
@@ -42,25 +42,24 @@ function decode(buffer, study) {
   return {frames, bounds};
 }
 
-function orbit(canvas, camera, redraw) {
+function orbit(scene, camera, redraw) {
   const pointers = new Map();
-  const defaults = {az:-.45, el:.34, zoom:1};
-  const reset = () => { Object.assign(camera, defaults); redraw(); };
+  const reset = () => { Object.assign(camera, initialCamera); redraw(); };
   function zoom(factor) {
-    camera.zoom = clamp(camera.zoom*factor,.55,3.5);
+    camera.zoom = clamp(camera.zoom*factor,limits.near,limits.far);
     redraw();
   }
   function rotate(dx,dy) {
     camera.az += dx;
-    camera.el = clamp(camera.el+dy, -Math.PI/2, Math.PI/2);
+    camera.el = clamp(camera.el+dy, -limits.tilt, limits.tilt);
     redraw();
   }
-  canvas.addEventListener("pointerdown", e => {
-    if (e.button !== 0 || pointers.size >= 2) return;
-    canvas.setPointerCapture(e.pointerId);
+  scene.addEventListener("pointerdown", e => {
+    if (e.target.tagName !== "CANVAS" || e.button !== 0 || pointers.size >= 2) return;
+    e.target.setPointerCapture(e.pointerId);
     pointers.set(e.pointerId,e);
   });
-  canvas.addEventListener("pointermove", e => {
+  scene.addEventListener("pointermove", e => {
     const old = pointers.get(e.pointerId);
     if (!old) return;
     pointers.set(e.pointerId,e);
@@ -73,15 +72,15 @@ function orbit(canvas, camera, redraw) {
     }
   });
   for (const type of ["pointerup","pointercancel","lostpointercapture"]) {
-    canvas.addEventListener(type, e => pointers.delete(e.pointerId));
+    scene.addEventListener(type, e => pointers.delete(e.pointerId));
   }
-  canvas.addEventListener("wheel", e => {
-    if (document.activeElement !== canvas || e.ctrlKey || e.metaKey) return;
+  scene.addEventListener("wheel", e => {
+    if (document.activeElement !== e.target || e.target.tagName !== "CANVAS" || e.ctrlKey || e.metaKey) return;
     e.preventDefault();
     zoom(Math.exp(-.002*clamp(e.deltaY,-120,120)));
   }, {passive:false});
-  canvas.addEventListener("keydown", e => {
-    if (e.ctrlKey || e.metaKey || e.altKey) return;
+  scene.addEventListener("keydown", e => {
+    if (e.target.tagName !== "CANVAS" || e.ctrlKey || e.metaKey || e.altKey) return;
     switch (e.key) {
       case "ArrowLeft": rotate(-.16,0); break;
       case "ArrowRight": rotate(.16,0); break;
@@ -97,78 +96,193 @@ function orbit(canvas, camera, redraw) {
   get("zoom-out").addEventListener("click",() => zoom(.8));
   get("zoom-in").addEventListener("click",() => zoom(1.25));
   get("reset-view").addEventListener("click",reset);
-  Object.assign(camera,defaults);
 }
 
-export async function mount(study, pause) {
+// In a narrow viewport, move a clipping boundary between two full-size
+// canvases. This never changes the geometry, camera or measured errors.
+function comparisonSlider(scene, initial) {
+  const divider = get("divider");
+  let percent, pointer;
+  function set(next) {
+    percent = clamp(Math.round(next), 0, 100);
+    scene.style.setProperty("--split", percent + "%");
+    divider.setAttribute("aria-valuenow", percent);
+    divider.setAttribute("aria-valuetext", percent + "% before, " + (100-percent) + "% after");
+  }
+  divider.addEventListener("pointerdown", e => {
+    if (e.button !== 0 || pointer !== undefined) return;
+    divider.setPointerCapture(e.pointerId);
+    pointer = e.pointerId;
+  });
+  divider.addEventListener("pointermove", e => {
+    if (pointer !== e.pointerId) return;
+    const rect = scene.getBoundingClientRect();
+    set(100 * (e.clientX - rect.left) / rect.width);
+  });
+  divider.addEventListener("lostpointercapture", () => { pointer = undefined; });
+  divider.addEventListener("keydown", e => {
+    const step = e.shiftKey ? 10 : 1;
+    const values = {ArrowLeft:percent-step, ArrowRight:percent+step, ArrowDown:percent-step,
+      ArrowUp:percent+step, Home:0, End:100, PageUp:percent+10, PageDown:percent-10};
+    if (e.ctrlKey || e.metaKey || e.altKey || !Object.hasOwn(values,e.key)) return;
+    e.preventDefault();
+    set(values[e.key]);
+  });
+  set(initial);
+  return {set, value:() => percent};
+}
+
+function shareView(pause, urlForView) {
+  const button = get("copy-view"), label = get("copy-label"), fallback = get("copy-fallback");
+  let timer;
+  function clear() {
+    clearTimeout(timer);
+    if (label.textContent !== "Copy view link") label.textContent = "Copy view link";
+    fallback.hidden = true;
+  }
+  button.addEventListener("click", async () => {
+    pause();
+    clear();
+    const url = urlForView();
+    // Bookmark or reload the exact shared view without adding a history entry.
+    if (location.protocol === "http:" || location.protocol === "https:") {
+      history.replaceState(history.state, "", url);
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      label.textContent = "Link copied";
+      timer = setTimeout(clear, 2400);
+    } catch {
+      // The Clipboard API can be disabled or unavailable in embedded previews.
+      const input = get("view-link");
+      input.value = url;
+      fallback.hidden = false;
+      input.focus();
+      input.select();
+    }
+  });
+  return clear;
+}
+
+export async function mount(study, pause, selectRound) {
   const res = await fetch(new URL("surfaces/viewer.bin?v=20261212-3d2", import.meta.url));
   if (!res.ok) throw Error("Mesh download failed");
   const {frames, bounds} = decode(await res.arrayBuffer(),study);
-  const viewer = get("viewer"), canvas = get("surface-3d"), overlay = get("outline");
-  const camera = {};
+  const viewer = get("viewer"), scene = get("scene"), overlay = get("outline");
+  const canvas = get("surface-3d"), afterCanvas = get("surface-after");
+  const draw = renderer(canvas,bounds), drawAfter = renderer(afterCanvas,bounds);
+  const initial = readView(location.search), camera = initial.camera;
   const outlines = {shape:get("overlay").checked, error:false};
-  const draw = renderer(canvas,bounds);
   const names = {estimate:"Estimated surface", truth:"Simulated true surface", target:"Rectangular target", error:"Surface error map"};
   const active = name => viewer.querySelector('input[name="' + name + '"]:checked').value;
-  let current, mode, stage, pending;
+  const select = (name,value) => { viewer.querySelector('input[name="' + name + '"][value="' + value + '"]').checked = true; };
+  const examples = get("view-examples").querySelectorAll("[data-round]");
+  const divider = comparisonSlider(scene,initial.split);
+  const narrow = matchMedia("(max-width: 665px)");
+  let current, mode, stage, first, comparing, pending;
+  select("layer",initial.layer);
+  select("stage",initial.stage);
+  if (initial.outline !== undefined) outlines[initial.layer === "error" ? "error" : "shape"] = initial.outline;
+  const clearShare = shareView(pause, () => viewURL(location.href, {
+    round:current.round, layer:mode, stage, outline:overlay.checked, split:divider.value(), camera
+  }));
+
   function render() {
     pending = null;
     const frame = frames[current.round-1];
-    const pixelsPerMm = draw(mode === "truth" ? frame.truth : frame[stage],camera,mode,overlay.checked);
+    const primary = mode === "truth" ? frame.truth : frame[first];
+    const pixelsPerMm = draw(primary,camera,mode,overlay.checked);
     if (!pixelsPerMm) return;
+    if (comparing) drawAfter(frame.after,camera,mode,overlay.checked);
     const size = [50,20,10,5,2,1].find(mm => mm*pixelsPerMm <= 90) || 1;
     get("size-bar").style.width = size*pixelsPerMm+"px";
     get("size-label").textContent = size+" mm";
-    get("zoom-in").disabled = camera.zoom >= 3.5;
-    get("zoom-out").disabled = camera.zoom <= .55;
+    get("zoom-in").disabled = camera.zoom >= limits.far;
+    get("zoom-out").disabled = camera.zoom <= limits.near;
   }
   function redraw() {
     if (!pending) pending = requestAnimationFrame(render);
   }
+  function updateHint() {
+    get("orbit-hint").textContent = !comparing ? "Drag to rotate" :
+      narrow.matches ? "Slide ↔ or drag to rotate" : "Drag either shape to rotate both";
+  }
   function show(row) {
+    clearShare();
     current = row;
     mode = active("layer");
     stage = active("stage");
     const pair = mode === "estimate" || mode === "error";
     const heat = mode === "error";
+    comparing = pair && stage === "compare";
+    const frame = frames[row.round-1];
+    first = comparing || stage === "before" ? "before" : "after";
     overlay.checked = outlines[heat ? "error" : "shape"];
+    viewer.classList.toggle("comparing",comparing);
     get("outline-label").hidden = mode === "target";
     get("update-stage").hidden = !pair;
     get("error-legend").hidden = !heat;
     get("rmse-before").textContent = row.before.toFixed(5)+" mm";
     get("rmse-after").textContent = row.after.toFixed(5)+" mm";
-    const largest = frames[row.round-1][stage].max.toFixed(4);
-    get("map-max").textContent = "Maximum "+largest+" mm";
-    let summary;
+    for (const button of examples) {
+      const chosen = comparing && heat && +button.dataset.round === row.round;
+      if (chosen) button.setAttribute("aria-current","true");
+      else button.removeAttribute("aria-current");
+    }
+    updateHint();
+    const maximum = which => frame[which].max.toFixed(4) + " mm";
+    get("map-max").textContent = comparing ? "Max " + maximum("before") + " → " + maximum("after")
+      : "Maximum " + maximum(first);
     const change = row.after - row.before;
     const direction = change < 0 ? "fell" : "rose";
+    const delta = "In round " + row.round + ", the sensor update moved the estimate " +
+      (change < 0 ? "closer to" : "farther from") + " the true surface. RMSE " + direction + " by " + Math.abs(change).toFixed(5) + " mm.";
+    let summary;
     if (mode === "target") {
       summary = "The goal is a rectangular billet about 139.31 mm long with a 23.07 mm square cross-section. The target stays fixed through all 30 hits.";
     } else if (mode === "truth") {
       summary = "This is the simulated billet after hit " + row.round + ". The filter only receives noisy readings. The simulator gives us the true surface so we can measure the error.";
+    } else if (comparing && heat) {
+      const high = frame.before.high, updated = frame.after.high;
+      if (high === updated) {
+        summary = delta + (high === 0 ? " All 1,024 points stayed within 0.20 mm of their true positions." :
+          " Both estimates had " + high + " of 1,024 points at least 0.20 mm from their true positions.");
+      } else {
+        summary = delta + " The number of points with errors of at least 0.20 mm changed from " + high + " to " + updated + " out of 1,024.";
+      }
     } else if (heat) {
-      const count = frames[row.round-1][stage].high;
       const when = stage === "before" ? "Before" : "After";
-      summary = when + " the update, " + count + " of 1,024 points were at least 0.20 mm from their true positions. Red marks this range on the same scale in every round.";
+      summary = when + " the update, " + frame[stage].high + " of 1,024 points were at least 0.20 mm from their true positions. Red marks this range on the same scale in every round.";
     } else {
-      summary = "In round " + row.round + ", the surface error " + direction + " by " + Math.abs(change).toFixed(5)
-        + " mm after the sensor update. Try the error map to see where the estimate differs from the true shape.";
+      summary = delta + " Try the error map to see where the estimate differs from the true shape.";
     }
     get("view-caption").textContent = summary;
-    canvas.setAttribute("aria-label", names[mode] + ", round " + row.round +
-      (pair ? ", " + stage + " update. Surface RMSE " + row[stage].toFixed(5) + " mm." : ".") +
-      (heat ? " Maximum point error " + largest + " mm." : ""));
+    const describe = which => names[mode] + ", round " + row.round +
+      (pair ? ", " + which + " update. Surface RMSE " + row[which].toFixed(5) + " mm." : ".") +
+      (heat ? " Maximum point error " + maximum(which) + "." : "");
+    canvas.setAttribute("aria-label",describe(first));
+    if (comparing) afterCanvas.setAttribute("aria-label",describe("after"));
     redraw();
   }
 
+  for (const button of examples) button.addEventListener("click", () => {
+    select("layer","error");
+    select("stage","compare");
+    outlines.error = false;
+    divider.set(50);
+    Object.assign(camera,initialCamera);
+    selectRound(+button.dataset.round);
+  });
   viewer.querySelector(".ramp").style.background = ramp;
   viewer.addEventListener("change", event => {
     if (event.target === overlay) outlines[mode === "error" ? "error" : "shape"] = overlay.checked;
     pause();
     show(current);
   });
-  viewer.addEventListener("pointerdown",pause);
-  orbit(canvas,camera,redraw);
+  viewer.addEventListener("pointerdown", () => { pause(); clearShare(); });
+  viewer.addEventListener("keydown", () => { pause(); clearShare(); });
+  orbit(scene,camera,redraw);
+  narrow.addEventListener("change",updateHint);
   if ("ResizeObserver" in window) new ResizeObserver(redraw).observe(canvas);
   else window.addEventListener("resize",redraw);
   return show;
