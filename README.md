@@ -6,10 +6,10 @@ Source for [tomy-ksfan.github.io](https://tomy-ksfan.github.io/), a responsive a
 
 - `index.html` — page content and metadata
 - `styles.css` — minimal responsive layout
-- `research.css` — homepage research question and navigation between research cases
+- `research.css` — homepage research question, topic labels and links between research cases
 - `files/` — optimized portrait and social sharing image
 - `lab/matrix-completion/` — research case, teaching simulation, aggregate results and their offline generators
-- `lab/digital-twin/` — simulated forging trajectory, innovation diagnostics, plan comparison and Kalman teaching example
+- `lab/digital-twin/` — interactive 3D forging simulation, innovation diagnostics, plan comparison and Kalman teaching example
 - `notes/linear-regression/` — introductory note and its example figures
 
 ## Local preview
@@ -22,7 +22,7 @@ python3 -m http.server 4173 --bind 127.0.0.1
 
 Open [the homepage](http://127.0.0.1:4173/), [matrix completion](http://127.0.0.1:4173/lab/matrix-completion/), [the interactive example](http://127.0.0.1:4173/lab/matrix-completion/#experiment) or [the study results](http://127.0.0.1:4173/lab/matrix-completion/#results). GitHub Pages serves the repository directly from `main`. No framework, build step or remote service is required. The research cases use local JavaScript for interaction. Without it the methods, worked examples, matrix study table and downloads are still available.
 
-For the [digital twin case](http://127.0.0.1:4173/lab/digital-twin/), jump to [the recorded run](http://127.0.0.1:4173/lab/digital-twin/#experiment), [uncertainty diagnostics](http://127.0.0.1:4173/lab/digital-twin/#diagnostics), [the four plans](http://127.0.0.1:4173/lab/digital-twin/#plans) or [the Kalman example](http://127.0.0.1:4173/lab/digital-twin/#update).
+For the [digital twin case](http://127.0.0.1:4173/lab/digital-twin/), jump to [the 3D viewer](http://127.0.0.1:4173/lab/digital-twin/#experiment), [uncertainty diagnostics](http://127.0.0.1:4173/lab/digital-twin/#diagnostics), [the four plans](http://127.0.0.1:4173/lab/digital-twin/#plans) or [the Kalman example](http://127.0.0.1:4173/lab/digital-twin/#update).
 
 ## Matrix completion
 
@@ -49,6 +49,9 @@ The case uses the November 2, 2026 re-export of the 30-round rectangular-target 
 - **Recorded trajectory.** `rounds.csv` and `rounds.js` contain the same aggregate data. Surface estimation RMSE is the square root of the mean squared Euclidean distance to 1,024 corresponding simulated true points in mm. Target MSE is the six-member average coordinate MSE after matching the predicted surface to the target in mm². The full and projected innovation statistics use 492,480 and 52 dimensions respectively. The charts show individual rounds of a single trajectory.
 - **Uncertainty diagnostics.** Before each update, normalized innovation squared (NIS) measures the gap between the simulated observation and the forecast relative to the predicted observation covariance. The two panels read `projected_nis_per_mode` and `full_nis_per_dof` from the same 30 rounds. Their arithmetic means round to 2.338 and 1.003. The projected statistic peaks in round 6 at 7.334, when the full statistic is 1.00197. Both panels start on one scale. Zoom changes only the vertical scale of the full series. Each reference line marks the expected value of 1 given the correct predictive mean and covariance. The 52 modes are directions in the full space, so their weight in the full average is 52/492,480. The rounds are successive observations in one run. Independent runs would be needed to assess how reliably this pattern recurs.
 - **Plan comparison.** The four shortlisted plans in each round are numbered by fourth-hit MSE. The original policy scores them with 30% first-hit MSE and 70% fourth-hit MSE. Changing the weight compares these same plans at full numerical precision. The recorded shapes and subsequent decisions stay fixed.
+- **Interactive surfaces.** Drag to rotate, pinch or use the zoom buttons, and choose Reset view to restore the camera. With keyboard focus on the canvas, use the arrow keys, +, − and Home. The view follows the selected round across the error chart, diagnostics and plan comparison. The target is the rectangular envelope of the fixed goal. True shape shows the simulated surface. Estimate and Error map let readers switch between the forecast and the update at the same hit.
+- **Pointwise errors.** For each of 1,024 corresponding points, the color encodes the 3D Euclidean distance between the estimate and the simulated truth. The viewer interpolates distances across triangles and uses one fixed color scale. The final color covers distances of 0.20 mm or more. The viewer reports the maximum and count in that range, including points hidden from the current view. The reported RMSE uses the original distances.
+- **Display data.** `export_viewer.py` verifies the original plot checksums, triangle connectivity, truth and target correspondence, and all 60 RMSE values. It creates `surfaces/viewer.bin` (TFV1, 1,411,704 bytes). The browser receives reconstructable 3D geometry rounded to 0.01 mm and distances calculated before coordinate rounding, stored to 0.0001 mm. `mesh.js` uses orthographic projection and a depth buffer on a local canvas. The viewer requires no external libraries. If the data or canvas cannot load, the interactive round selector still works with the fixed views.
 - **Surface plots.** `plot_surfaces.py` reads the numeric traces from verified HTML exports without executing their scripts. It recomputes all 60 surface errors, validates the meshes and draws the updated surfaces with one fixed orthographic camera. `target.svg` is the bounding box of the rectangular target point set. WebP frames contain no raw 3D arrays. Only recorded rounds are shown.
 - **Teaching example.** `update.js` uses a scalar Gaussian model with an illustrative initial radius of 20 mm and variance of 0.09 mm². Each step adds 0.04 mm². The measurement and model errors are independent. This example is separate from the simulator and does not alter the results.
 
@@ -59,9 +62,10 @@ The offline checks below take the archived result directory containing `export_c
 ```sh
 python3 -B lab/digital-twin/export_study.py "/path/to/recovered-run" --check
 python3 -B lab/digital-twin/plot_surfaces.py "/path/to/recovered-run" --check
+python3 -B lab/digital-twin/export_viewer.py "/path/to/recovered-run" --check
 ```
 
-Omit `--check` to rebuild the files from this archive. Recheck the static example and captions before changing the source run. Keep research inputs, models, action vectors, raw coordinates and internal paths outside the website.
+Omit `--check` to rebuild the files from this archive. Recheck the static example and captions before changing the source run. Keep research inputs, models, action vectors, full-precision coordinates and internal paths outside the website.
 
 ## Adding a research case
 

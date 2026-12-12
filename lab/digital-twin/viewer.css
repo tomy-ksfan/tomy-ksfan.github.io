@@ -1,0 +1,108 @@
+.viewer {
+  margin: 10px 0 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 15px;
+  line-height: 1.5;
+}
+.viewer fieldset {
+  display: flex;
+  margin: 0;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+.viewer fieldset label { position: relative; flex: 1; min-width: 0; }
+.viewer fieldset input { position: absolute; inset: 0; margin: 0; width: 100%; height: 100%; cursor: pointer; opacity: 0; }
+.viewer fieldset span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0 10px;
+  flex-wrap: wrap;
+  font-size: 15px;
+  min-height: 45px;
+  color: var(--muted);
+  padding: 5px;
+  height: 100%;
+  text-align: center;
+}
+.viewer .layers span { border-bottom: 2px solid var(--line); }
+.viewer .layers input:checked + span { color: var(--accent); border-color: var(--accent); font-weight: 600; }
+.viewer fieldset input:hover + span { background: #edf5f5; }
+.viewer fieldset input:focus-visible + span, #surface-3d:focus-visible {
+  outline: 3px solid #23788a;
+  outline-offset: -3px;
+}
+.viewport {
+  background: radial-gradient(ellipse at center, #fff 16%, #f3f7f7 100%);
+  border-bottom: 1px solid var(--line);
+}
+.view-tools, .view-hint, .legend-head, .legend-ticks, .scale, #outline-label:not([hidden]) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--muted);
+  gap: 8px;
+}
+.view-tools { padding: 10px 14px 0; font-size: 14px; }
+#outline-label { cursor: pointer; min-height: 36px; }
+#outline-label input { width: 16px; height: 16px; margin: 0; }
+#outline-label i { width: 22px; border-top: 2px dashed #a45125; }
+.view-tools div { display: flex; gap: 6px; align-items: stretch; margin-left: auto; }
+.twin .view-tools button { min-width: 36px; min-height: 35px; background: #fff; padding: 2px 10px; line-height: 1.2; }
+.twin .view-tools button:not(#reset-view) { font-size: 20px; }
+#surface-3d {
+  display: block;
+  width: 100%;
+  height: clamp(206px, 42vw, 282px);
+  touch-action: none;
+  cursor: grab;
+}
+#surface-3d:active { cursor: grabbing; }
+.view-hint { font-size: 13px; padding: 0 16px 11px; }
+#size-bar { border: solid #53666e; border-width: 0 1px 1px; height: 6px; margin-bottom: 4px; }
+.sr-hint { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+#update-stage { margin-top: 15px; }
+#update-stage legend { float: left; display: flex; align-items: center; font-size: 14px; padding: 0 18px 0 0; }
+#update-stage span { border: 1px solid #9db2b7; color: var(--accent); font-size: 14px; }
+#update-stage label:first-of-type span { border-radius: 4px 0 0 4px; }
+#update-stage label:last-of-type span { border-radius: 0 4px 4px 0; border-left: 0; }
+#update-stage strong { font-weight: 600; }
+#update-stage input:checked + span { background: var(--accent); border-color: var(--accent); color: white; }
+#update-stage input:focus-visible + span { outline-offset: 2px; }
+#view-caption, .twin .note-body #view-status { color: var(--muted); padding: 12px 0 16px; line-height: 1.6; }
+#view-caption { min-height: 73px; }
+#error-legend { margin-top: 12px; font-size: 14px; }
+.legend-head { flex-wrap: wrap; gap: 0 10px; }
+.legend-ticks { font-size: 13px; }
+.legend-ticks span { flex: 1; text-align: center; }
+.legend-ticks span:first-child { text-align: left; flex: 0.5; }
+.legend-ticks span:last-child { text-align: right; flex: 0.5; }
+.ramp { height: 9px; margin: 5px 0; border-radius: 2px; }
+@media (max-width: 665px) {
+  #update-stage legend { float: none; margin-bottom: 6px; }
+  #update-stage span { flex-direction: column; }
+  .viewer fieldset span { font-size: 14px; }
+}
+@media (max-width: 480px) {
+  .view-tools { padding: 6px 8px 0; gap: 4px; font-size: 13px; }
+  #outline-label { gap: 5px; min-height: 42px; }
+  #outline-label i { display: none; }
+  .view-tools div { gap: 4px; }
+  .twin .view-tools button { padding: 2px 6px; font-size: 13px; }
+  .viewer .layers span { font-size: 13px; padding: 3px 1px; }
+  .view-hint { padding: 0 10px 8px; }
+  #error-legend { font-size: 13px; }
+  .legend-ticks { gap: 0; font-size: 12px; }
+}
+@media (pointer: coarse) {
+  .twin .view-tools button { min-height: 44px; min-width: 44px; }
+}
+@media (max-width: 360px) {
+  .twin .view-tools button { min-width: 38px; padding-inline: 5px; }
+  .view-tools { padding-inline: 5px; }
+}
+@media (forced-colors: active) {
+  .viewer fieldset input:checked + span { outline: 2px solid Highlight; outline-offset: -5px; }
+  .ramp { forced-color-adjust: none; }
+}

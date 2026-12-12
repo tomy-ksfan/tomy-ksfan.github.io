@@ -37,7 +37,7 @@
     if (label !== undefined) element.textContent = label;
     return element;
   };
-  let current = study[2], timer = null;
+  let current = study[2], timer = null, showSurface = null;
   const left = 50, right = 16;
   function drawPlot(svg, lines, {ticks, low = 0, high}, decimals) {
     const width = svg.clientWidth;
@@ -144,6 +144,7 @@
     get("play").textContent = "Play";
     get("readout").setAttribute("aria-live", "polite");
     get("winner").setAttribute("aria-live", "polite");
+    get("view-caption").setAttribute("aria-live", "polite");
   }
 
   function setRound(number) {
@@ -155,6 +156,15 @@
     get("round-number").textContent = get("plan-number").textContent = number;
     get("previous").disabled = number === 1;
     get("next").disabled = number === 30;
+    if (showSurface) showSurface(current);
+    else showPoster(number);
+    drawHistory();
+    drawDiagnostics();
+    choosePlan();
+    if (number === 30) pause();
+  }
+
+  function showPoster(number) {
     get("frame-caption").textContent = "Estimated surface after hit " + number;
     const url = "surfaces/" + String(number).padStart(2,"0") + ".webp";
     if (surface.getAttribute("src") !== url) {
@@ -162,11 +172,7 @@
       surface.style.visibility = surface.complete && surface.naturalWidth ? "" : "hidden";
     }
     surface.alt = "Updated estimate of the billet surface after simulated hit " + number + ".";
-    drawHistory();
-    drawDiagnostics();
-    choosePlan();
-    if (number === 30) pause();
-    else if (timer !== null) {
+    if (timer !== null && number < 30) {
       const next = new Image();
       next.src = "surfaces/" + String(number + 1).padStart(2, "0") + ".webp";
     }
@@ -181,6 +187,7 @@
     get("frame-error").hidden = true;
   });
   surface.addEventListener("error", () => {
+    if (showSurface) return;
     pause();
     get("frame-error").hidden = false;
   });
@@ -198,8 +205,9 @@
     get("play").textContent = "Pause";
     get("readout").setAttribute("aria-live", "off");
     get("winner").setAttribute("aria-live", "off");
+    get("view-caption").setAttribute("aria-live", "off");
     timer = setInterval(() => {
-      if (surface.complete) setRound(current.round+1);
+      if (showSurface || surface.complete) setRound(current.round+1);
     }, 900);
   });
   document.addEventListener("visibilitychange", () => { if (document.hidden) pause(); });
@@ -230,4 +238,24 @@
   get("static-run").hidden = true;
   get("target").hidden = !get("overlay").checked;
   setRound(round.valueAsNumber);
+
+  // Keep the original 30 fixed views usable even on a slow or offline connection.
+  const status = get("view-status");
+  status.textContent = "Loading the 3D view…";
+  status.hidden = false;
+  import("./viewer.js?v=20261212-3d2")
+    .then(module => module.mount(study, pause))
+    .then(show => {
+      show(current);
+      showSurface = show;
+      const hadFocus = get("fixed-shape").contains(document.activeElement);
+      get("fixed-shape").hidden = true;
+      get("frame-error").hidden = true;
+      status.hidden = true;
+      get("viewer").hidden = false;
+      if (hadFocus) get("outline").focus({preventScroll:true});
+    })
+    .catch(() => {
+      status.textContent = "The 3D view is unavailable. Use the round slider to see the recorded estimates and the chart to compare errors.";
+    });
 })();

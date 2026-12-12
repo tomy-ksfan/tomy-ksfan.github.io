@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#ffffff">
 
   <title>Kai-Shiang (Tomy) Fan | Statistics Ph.D. Student at Ohio State</title>
-  <meta name="description" content="Tomy Fan is a Statistics Ph.D. student at Ohio State studying model reliability through Bayesian digital twins and matrix completion.">
+  <meta name="description" content="Tomy Fan is a Statistics Ph.D. student at Ohio State studying uncertainty quantification, Bayesian digital twins, and statistical learning with missing data.">
   <link rel="canonical" href="https://tomy-ksfan.github.io/">
   <link rel="icon" type="image/webp" href="files/headshot.webp">
 
@@ -14,19 +14,19 @@
   <meta property="og:url" content="https://tomy-ksfan.github.io/">
   <meta property="og:site_name" content="Kai-Shiang (Tomy) Fan">
   <meta property="og:title" content="Kai-Shiang (Tomy) Fan | Statistics Ph.D. Student at Ohio State">
-  <meta property="og:description" content="When can we trust a model enough to act on its predictions? Explore how noisy sensor readings and missing ratings affect model predictions.">
+  <meta property="og:description" content="When can we trust a model enough to act on its predictions? Explore a forging simulation in 3D and see how uneven sampling affects predictions for missing ratings.">
   <meta property="og:image" content="https://tomy-ksfan.github.io/files/og-card.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Kai-Shiang (Tomy) Fan — statistics, machine learning, and Bayesian modeling">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Kai-Shiang (Tomy) Fan | Statistics Ph.D. Student at Ohio State">
-  <meta name="twitter:description" content="When can we trust a model enough to act on its predictions? Explore how noisy sensor readings and missing ratings affect model predictions.">
+  <meta name="twitter:description" content="When can we trust a model enough to act on its predictions? Explore a forging simulation in 3D and see how uneven sampling affects predictions for missing ratings.">
   <meta name="twitter:image" content="https://tomy-ksfan.github.io/files/og-card.jpg">
   <meta name="twitter:image:alt" content="Kai-Shiang (Tomy) Fan — statistics, machine learning, and Bayesian modeling">
 
   <link rel="stylesheet" href="styles.css?v=20261212-twin">
-  <link rel="stylesheet" href="research.css?v=20261212-cases">
+  <link rel="stylesheet" href="research.css?v=20261212-3d2">
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -36,6 +36,7 @@
       "url": "https://tomy-ksfan.github.io/",
       "image": "https://tomy-ksfan.github.io/files/headshot.webp",
       "jobTitle": "Statistics Ph.D. Student and Graduate Researcher",
+      "knowsAbout": ["Uncertainty quantification", "Bayesian digital twins", "Statistical learning", "Matrix completion"],
       "affiliation": {
         "@type": "CollegeOrUniversity",
         "name": "The Ohio State University"
@@ -89,7 +90,7 @@
         <p class="affiliation">Statistics Ph.D. student · The Ohio State University</p>
         <p class="intro-question">When can we trust a model enough to act on its predictions?</p>
         <p class="intro-bio">
-          I develop Bayesian digital twins to track physical systems from noisy measurements. I also study how uneven sampling affects matrix completion.
+          My research focuses on uncertainty quantification, Bayesian digital twins, and statistical learning. I study how noisy sensor readings and missing observations affect predictions.
         </p>
         <ul class="intro-links" aria-label="Contact and profiles">
           <li><a href="mailto:fan.1317@osu.edu">Email</a></li>
@@ -110,11 +111,12 @@
       <div class="section-body item-list research-list">
         <article class="research-feature">
           <div>
+            <p class="research-topic">Bayesian digital twins · State estimation</p>
             <h3><a href="lab/digital-twin/">How does a digital twin track a changing shape?</a></h3>
-            <p>In a forging simulation, a Kalman filter updates the estimated shape of a metal billet before the controller plans the next hit. The update reduced the error in 16 of 30 rounds.</p>
+            <p>I connected a forging simulator to a controller that plans four hits ahead. In one 30-hit run, a Kalman filter used sensor readings to improve the shape estimate in 16 rounds.</p>
             <div class="feature-links">
               <a href="lab/digital-twin/" aria-label="Read the case study on Bayesian digital twins">Read the case study <span aria-hidden="true">→</span></a>
-              <a href="lab/digital-twin/#experiment">Explore 30 rounds</a>
+              <a href="lab/digital-twin/#experiment">Explore in 3D</a>
               <a href="lab/digital-twin/#diagnostics">Check uncertainty</a>
               <a href="lab/digital-twin/#update">Adjust sensor noise</a>
             </div>
@@ -129,8 +131,9 @@
         </article>
         <article class="research-feature">
           <div>
+            <p class="research-topic">Matrix completion · Uneven sampling</p>
             <h3><a href="lab/matrix-completion/">If 80% of the data is missing, does it matter which 80%?</a></h3>
-            <p>In a simulation with 80% of ratings missing, weighting helped predict ratings outside each group’s usual genre. Across all missing ratings, the average error barely changed.</p>
+            <p>I compared two ways to predict missing film ratings. In a teaching simulation, weighting reduced the error outside each group’s usual genre by 4.5% while the overall error barely changed.</p>
             <div class="feature-links">
               <a href="lab/matrix-completion/" aria-label="Read the case study on matrix completion">Read the case study <span aria-hidden="true">→</span></a>
               <a href="lab/matrix-completion/#experiment">Try the simulation</a>

@@ -9,6 +9,13 @@
   text-wrap: balance;
 }
 .intro-question + .intro-bio { margin-top: 10px; }
+.research-list .research-topic {
+  color: var(--accent);
+  font-size: 14px;
+  line-height: 1.5;
+  font-weight: 500;
+  margin-bottom: 6px;
+}
 .research-list .feature-links { column-gap: 20px; }
 
 .case-links {
