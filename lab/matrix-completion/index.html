@@ -18,7 +18,7 @@
   <meta property="og:image:alt" content="Kai-Shiang (Tomy) Fan — statistics, machine learning, and Bayesian modeling">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="../../styles.css?v=20261212-twin">
-  <link rel="stylesheet" href="../../research.css?v=20261212-evidence">
+  <link rel="stylesheet" href="../../research.css?v=20261212-cases">
   <link rel="stylesheet" href="matrix.css?v=20261212-decisions">
   <script defer src="demo-data.js?v=20261212-matrix"></script>
   <script defer src="matrix.js?v=20261212-decisions"></script>
@@ -51,7 +51,6 @@
           <a href="#priority">Choose what to score</a>
           <a href="#decisions">Research decisions</a>
           <a href="#results">Study results</a>
-          <a href="#evidence">Evidence</a>
         </nav>
       </header>
 
@@ -241,27 +240,6 @@
           <p class="download"><a href="study.csv" download>Download the study results (CSV)</a></p>
         </section>
       </div>
-      <aside class="evidence" id="evidence" aria-labelledby="evidence-title">
-        <h2 id="evidence-title">Research evidence</h2>
-        <dl>
-          <dt>My contribution</dt>
-          <dd>I implemented inverse probability weighting in R, estimated observation probabilities from the missing data pattern and compared both fits on the same missing entries.</dd>
-          <dt>Research decision</dt>
-          <dd>I scored the <a href="#priority">other genre separately</a> in the teaching example. In the larger study, I tuned each method on separate simulations and paired the errors by test run.</dd>
-          <dt>Limitations</dt>
-          <dd>The teaching example uses known probabilities. The research study estimates them and uses a different data model. Its overall results cannot tell us how much each group benefits.</dd>
-          <dt>Code and data</dt>
-          <dd>
-            <ul>
-              <li><a href="generate_demo.py" download>Teaching simulation (Python)</a></li>
-              <li><a href="demo-data.js" download>Teaching results (JS)</a></li>
-              <li><a href="study.csv" download>18 study settings (CSV)</a></li>
-              <li><a href="export_results.py" download>Paired error calculation (Python)</a></li>
-            </ul>
-            <p class="scope">The Python simulation rebuilds the teaching example with NumPy. The CSV reports study averages and paired comparisons. Recomputing their standard errors requires the individual test results from the research archive.</p>
-          </dd>
-        </dl>
-      </aside>
       <nav class="note-end case-links" aria-label="More research">
         <a href="../../#research"><span aria-hidden="true">←</span> Back to featured research</a>
         <a href="../../lab/digital-twin/">Checking uncertainty in a digital twin <span aria-hidden="true">→</span></a>

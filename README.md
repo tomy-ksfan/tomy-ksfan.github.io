@@ -6,7 +6,7 @@ Source for [tomy-ksfan.github.io](https://tomy-ksfan.github.io/), a responsive a
 
 - `index.html` — page content and metadata
 - `styles.css` — minimal responsive layout
-- `research.css` — homepage research question, evidence sections and navigation between research cases
+- `research.css` — homepage research question and navigation between research cases
 - `files/` — optimized portrait and social sharing image
 - `lab/matrix-completion/` — research case, teaching simulation, aggregate results and their offline generators
 - `lab/digital-twin/` — simulated forging trajectory, innovation diagnostics, plan comparison and Kalman teaching example
@@ -31,7 +31,7 @@ The case separates a teaching simulation with known probabilities from a study t
 - **Teaching simulation.** `generate_demo.py` builds `demo-data.js`, `uniform.svg` and `block.svg`. The 40 × 40 rank-two signal is synthetic. Each of 20 paired repetitions reuses its random ordering and noise across 12 combinations of sampling pattern, missing fraction and noise level. Seed 20261212. The two estimators share the same observations. Normalized known inverse weights and a fixed nuclear norm penalty of 0.5 make the uniform fits identical. The maps show the first run, rounded to five decimals. Errors on missing entries and the two off-diagonal blocks use all runs at full precision. The reported Monte Carlo standard error of a paired difference uses the differences within runs.
 - **Square-matrix study.** `study.csv` contains the mean missing-entry RMSE and its Monte Carlo standard error for two of the four research estimators, Unweighted_ADMM and IPW_ADMM with estimated labels. Both use the same mask and noise within each test run. Each of 18 settings has 50 runs, with seeds 20001–20050, following separate tuning on seeds 10001–10010. Reduction equals 100 × (1 − mean IPW RMSE / mean unweighted RMSE). The two November 12 analyses are `simulation/n_size_comparison_20261112/analysis/combined_summary.csv` (SHA-256 prefix `fac655eb5142`) and `simulation/fixed_missing_n_comparison_20261112/analysis/combined_summary.csv` (`9266ed3e2512`). Shared settings are checked and counted once. Values across matrix sizes describe separate experiments.
 
-The last two columns in `study.csv` report the mean of 50 within-run differences (IPW RMSE minus unweighted RMSE) and their sample standard deviation divided by √50. The exporter checks matched test seeds, observation diagnostics, convergence and agreement with the separate summaries. The four per-run sources are listed in `TEST_FILES` in `export_results.py`. Their SHA-256 prefixes for sizes 80, 100, 200 and 400 are `12c19d346470`, `b7df0e87857e`, `c086d7731337` and `a43539ec1af0`. The CSV contains aggregates only.
+The last two columns in `study.csv` report the mean of 50 within-run differences (IPW RMSE minus unweighted RMSE) and their sample standard deviation divided by √50. The exporter checks matched test seeds, observation diagnostics, convergence and agreement with the separate summaries. The four per-run sources are listed in `TEST_FILES` in [export_results.py](lab/matrix-completion/export_results.py). Their SHA-256 prefixes for sizes 80, 100, 200 and 400 are `12c19d346470`, `b7df0e87857e`, `c086d7731337` and `a43539ec1af0`. The CSV contains aggregates only.
 
 To check the teaching assets, run the following from the website root. The reference environment uses Python 3.12 and NumPy 1.26.4. Different numerical libraries can affect the final digits. The second check reads the original research summaries and matched test results from the research checkout.
 
@@ -52,7 +52,7 @@ The case uses the November 2, 2026 re-export of the 30-round rectangular-target 
 - **Surface plots.** `plot_surfaces.py` reads the numeric traces from verified HTML exports without executing their scripts. It recomputes all 60 surface errors, validates the meshes and draws the updated surfaces with one fixed orthographic camera. `target.svg` is the bounding box of the rectangular target point set. WebP frames contain no raw 3D arrays. Only recorded rounds are shown.
 - **Teaching example.** `update.js` uses a scalar Gaussian model with an illustrative initial radius of 20 mm and variance of 0.09 mm². Each step adds 0.04 mm². The measurement and model errors are independent. This example is separate from the simulator and does not alter the results.
 
-To check the reported means, counts, peak and plan rankings with Python 3.8 or later, download `check_rounds.py` and `rounds.csv` into the same directory and run `python3 check_rounds.py` there. This uses only the standard library and the published round summaries.
+To check the reported means, counts, peak and plan rankings with Python 3.8 or later, download [check_rounds.py](lab/digital-twin/check_rounds.py) and [rounds.csv](lab/digital-twin/rounds.csv) into the same directory and run `python3 check_rounds.py` there. This uses only the standard library and the published round summaries.
 
 The offline checks below take the archived result directory containing `export_checksums.json`, `summary.json`, `top4_reranking.json`, the configuration, diagnostic summaries and the 30 uncertainty figures. The exporter verifies the SHA-256 of the archive index and its input files. The plotter uses NumPy 1.26.4, Numba 0.68.0 and Pillow 10.2.0 in the reference environment. Encoder differences can affect exact image bytes.
 
@@ -65,7 +65,7 @@ Omit `--check` to rebuild the files from this archive. Recheck the static exampl
 
 ## Adding a research case
 
-Use the matrix completion article as a starting point. Include an `#evidence` section with My contribution, Research decision, Limitations and Code and data. Specify which results readers can check with public inputs. Link to a related case at the end. Preserve the existing heading hierarchy, keyboard navigation and relative links. Add a homepage link and a canonical URL in `sitemap.xml`. Include a static explanation and a readable alternative to any interactive result.
+Use the matrix completion article as a starting point. Specify which results readers can check with public inputs. Link to a related case at the end. Preserve the existing heading hierarchy, keyboard navigation and relative links. Add a homepage link and a canonical URL in `sitemap.xml`. Include a static explanation and a readable alternative to any interactive result.
 
 Use these questions to plan the case. Combine related answers into short paragraphs.
 
