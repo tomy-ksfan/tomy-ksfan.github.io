@@ -85,7 +85,30 @@
   margin-left: auto;
 }
 #reset:hover { color: var(--text); }
-.finding { margin-top: 20px; }
+#pattern-finding { margin-top: 6px; }
+#priority { margin-top: 28px; border-top: 1px solid var(--line); padding-top: 24px; }
+#priority h3 { font-size: 21px; line-height: 1.45; font-weight: 500; margin-bottom: 10px; text-wrap: balance; }
+.priority-context { display: flex; justify-content: space-between; gap: 5px 14px; flex-wrap: wrap; margin-top: 16px; color: var(--muted); }
+.goal { min-width: 0; border: 0; margin: 10px 0 0; padding: 0; font-size: 15px; }
+.goal .choices label { flex: 1 1 0; }
+.goal .choices span { display: flex; min-height: 46px; justify-content: center; gap: 10px; text-align: center; }
+.score-icon {
+  display: block;
+  flex: none;
+  width: 7px;
+  height: 7px;
+  margin: 0 9px 9px 0;
+  background: currentColor;
+  box-shadow: 9px 0, 0 9px, 9px 9px;
+}
+.score-icon.cross { background: transparent; box-shadow: 9px 0, 0 9px; }
+.finding { margin-top: 16px; }
+.finding strong { color: var(--text); font-weight: 500; }
+.case-study .score-table .selected > * { color: #1a4851; background: #e5f0f0; font-weight: 500; }
+.case-study .score-table tr > :first-child { padding-left: 8px; }
+.case-study .score-table tr > :last-child { padding-right: 8px; }
+.case-study .score-table th[scope="row"] { width: 23%; }
+#priority .fine + .fine { margin-top: 6px; }
 #study-picker { margin-top: 20px; font-size: 15px; gap: 12px; flex-wrap: wrap; }
 #comparison { max-width: 100%; cursor: pointer; min-height: 42px; }
 .case-study .note-table { margin-block: 16px 10px; }
@@ -94,12 +117,13 @@
 .case-study .note-table td { color: var(--text); }
 .case-study .note-table small { display: block; font-size: 13px; color: var(--muted); }
 #study { table-layout: fixed; }
-#study th:first-child { width: 18%; }
-#study th:last-child { width: 20%; }
-#study th:nth-child(2), #study th:nth-child(3) { width: 31%; }
+#study th:first-child { width: 14%; }
+#study th:last-child { width: 16%; }
+#study th:nth-child(2), #study th:nth-child(3) { width: 23%; }
 #study td i { display: block; height: 5px; margin-top: 6px; background: #73848c; }
 #study td:nth-child(3) i { background: var(--accent); }
 #study td:last-child { color: var(--accent); font-weight: 500; }
+#study td, .score-table td { white-space: nowrap; }
 @media (max-width: 765px) {
   .control-grid { grid-template-columns: 1fr 1fr; gap: 10px 18px; }
   .panels { grid-template-columns: 1fr 1fr; gap: 14px 18px; }
@@ -121,19 +145,23 @@
   .case-study .note-table :is(td, th):not(:first-child) { padding-left: 3px; }
   .case-study .note-table :is(td, th):not(:last-child) { padding-right: 3px; }
   .case-study .note-table th { font-size: 12px; }
-  #study th:first-child { width: 19%; }
-  #study th:last-child { width: 23%; }
-  #study th:nth-child(2), #study th:nth-child(3) { width: 29%; }
-  .score-table th:first-child { width: 27%; }
+  #priority h3 { font-size: 20px; }
+  .goal { font-size: 14px; }
+  .goal .choices span { min-height: 52px; padding-inline: 9px; gap: 7px; }
+  #study th:first-child { width: 15%; }
+  #study th:last-child { width: 18%; }
+  #study th:nth-child(2), #study th:nth-child(3) { width: 22%; }
   #study-picker { gap: 6px; }
 }
 @media (max-width: 370px) {
   .case-study .note-table, .case-study .note-table small { font-size: 12px; }
   .note-page { padding-inline: 16px; }
   .control-grid, .case-study .feature-links { font-size: 12px; }
-  #study th:first-child { width: 18%; }
-  #study th:last-child { width: 23%; }
-  #study th:nth-child(2), #study th:nth-child(3) { width: 29.5%; }
+  .goal { font-size: 13px; }
+  .goal .choices span { padding-inline: 4px; gap: 5px; text-wrap: balance; }
+  #study .missing-label { font-size: 0; }
+  #study .missing-label::after { content: "%"; font-size: 12px; }
+  #study th:first-child { width: 12%; }
   .inspector { font-size: 13px; }
 }
 @media (pointer: coarse) {

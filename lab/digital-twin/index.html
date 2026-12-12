@@ -18,10 +18,11 @@
   <meta property="og:image:alt" content="Kai-Shiang (Tomy) Fan — statistics, machine learning, and Bayesian modeling">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="../../styles.css?v=20261212-twin">
-  <link rel="stylesheet" href="twin.css?v=20261212-diagnostics">
+  <link rel="stylesheet" href="../../research.css?v=20261212-evidence">
+  <link rel="stylesheet" href="twin.css?v=20261212-evidence">
   <link rel="stylesheet" href="update.css?v=20261212-twin">
   <script defer src="rounds.js?v=20261212-twin"></script>
-  <script defer src="twin.js?v=20261212-diagnostics"></script>
+  <script defer src="twin.js?v=20261212-evidence"></script>
   <script defer src="update.js?v=20261212-twin"></script>
 </head>
 <body>
@@ -53,6 +54,7 @@
           <a href="#plans">Compare plans</a>
           <a href="#update">Try a Kalman update</a>
           <a href="#method">Research decisions</a>
+          <a href="#evidence">Evidence</a>
         </nav>
       </header>
 
@@ -87,8 +89,8 @@
             <div class="trace-head">
               <label for="metric">Compare rounds</label>
               <select id="metric">
-                <option value="estimate">Surface error (mm)</option>
-                <option value="target">Target error (mm²)</option>
+                <option value="estimate">Surface estimation RMSE (mm)</option>
+                <option value="target">Target MSE (mm²)</option>
                 <option value="nis">NIS per dimension</option>
               </select>
             </div>
@@ -102,7 +104,7 @@
           </div>
           <div id="static-run">
             <table class="note-table">
-              <caption>Surface RMSE against simulated truth and predicted first-hit target MSE</caption>
+              <caption>Surface estimation RMSE against simulated truth and predicted first-hit target MSE</caption>
               <thead><tr><th scope="col">Round</th><th scope="col">Before (mm)</th><th scope="col">After (mm)</th><th scope="col">Target (mm²)</th></tr></thead>
               <tbody>
                 <tr><th scope="row">1</th><td>0.07551</td><td>0.04418</td><td>638.20</td></tr>
@@ -111,10 +113,10 @@
               </tbody>
             </table>
           </div>
-          <p class="takeaway">At the first hit, the update reduced the surface error from 0.0755 to 0.0442 mm. At the last hit, it went up slightly, from 0.0841 to 0.0848 mm. Over the same run, the predicted first-hit error relative to the target fell from 638.20 to 2.97 mm².</p>
+          <p class="takeaway">Averaged over these 30 hits, the surface estimation RMSE fell from 0.12375 mm before the update to 0.12042 mm afterward. Individual updates could move the estimate in either direction. Over the same run, the predicted first-hit MSE relative to the target fell from 638.20 to 2.97 mm².</p>
           <details class="note-detail">
             <summary>Why do the two errors have different units?</summary>
-            <p>To check the state estimate, I compare 1,024 corresponding surface points with their simulated true positions. The root mean squared distance (RMSE) is in millimeters. The filter does not get to see these clean positions.</p>
+            <p>For each of 1,024 corresponding surface points, I calculate the squared distance between its estimated and true positions in 3D. Taking the square root of the mean gives the root mean squared error (RMSE) in millimeters. I repeat this calculation before and after the filter uses the sensor readings. The filter never sees the true positions.</p>
             <p>For planning, the model compares the predicted surface after the proposed first hit with a rectangular target. It averages squared coordinate differences after matching points and then averages over six possible starting shapes. This mean squared error (MSE) is in square millimeters. It describes a forecast made before the hit.</p>
           </details>
         </section>
@@ -297,14 +299,31 @@
         </section>
       </div>
 
-      <aside class="note-sources" aria-labelledby="sources-title">
-        <h2 id="sources-title">Data and scope</h2>
-        <p>The November 2, 2026 record covers one simulated trajectory toward a rectangular target. After each update, the controller constructed six possible starting shapes for the next round. The later version that carries the same six members across rounds is outside this comparison.</p>
-        <p>The plots use the saved surface meshes and scores. The downloadable table contains all 30 rounds, including the 120 shortlisted plans. The Kalman example uses separate illustrative values.</p>
-        <p>For a separate model trained on simulated forging runs, see <a href="../../work/forgenet/">how I split the data to evaluate ForgeNet</a>.</p>
-        <p><a href="rounds.csv" download>Download the 30-round results (CSV)</a></p>
+      <aside class="evidence" id="evidence" aria-labelledby="sources-title">
+        <h2 id="sources-title">Research evidence</h2>
+        <dl>
+          <dt>My contribution</dt>
+          <dd>I connected the forging simulator to a model predictive controller and checked the shape estimates against simulated truth after each hit.</dd>
+          <dt>Research decision</dt>
+          <dd>I checked uncertainty in the <a href="#diagnostics">52 deformation modes</a> separately. They account for only 0.011% of the dimensions in the overall diagnostic.</dd>
+          <dt>Limitations</dt>
+          <dd>The November 2, 2026 simulation follows one trajectory. The controller rebuilt six possible starting shapes after each update. This run cannot establish how the filter would perform on a physical press or with a different controller.</dd>
+          <dt>Code and data</dt>
+          <dd>
+            <ul>
+              <li><a href="rounds.csv" download>30 rounds and 120 plans (CSV)</a></li>
+              <li><a href="check_rounds.py" download>Check the results (Python)</a></li>
+              <li><a href="https://github.com/tomy-ksfan/tomy-ksfan.github.io/blob/206c69a12a39061fd6c0c45c1c3af4cf9f78ef41/lab/digital-twin/plot_surfaces.py#L51-L55">Surface RMSE calculation</a></li>
+              <li><a href="https://github.com/tomy-ksfan/tomy-ksfan.github.io/blob/206c69a12a39061fd6c0c45c1c3af4cf9f78ef41/lab/digital-twin/export_study.py#L61-L93">NIS and plan scores</a></li>
+            </ul>
+            <p class="scope">Save both downloads in one folder and run <code>python3 check_rounds.py</code> to verify the summaries and plan rankings. Rebuilding the surfaces requires the original meshes. The Kalman example uses separate illustrative values.</p>
+          </dd>
+        </dl>
       </aside>
-      <p class="note-end"><a href="../../#research"><span aria-hidden="true">←</span> Back to featured research</a></p>
+      <nav class="note-end case-links" aria-label="More research">
+        <a href="../../#research"><span aria-hidden="true">←</span> Back to featured research</a>
+        <a href="../../lab/matrix-completion/">Choosing which missing values to score <span aria-hidden="true">→</span></a>
+      </nav>
     </article>
   </main>
   <footer class="site-footer">

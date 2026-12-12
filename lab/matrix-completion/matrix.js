@@ -11,8 +11,15 @@
     for (const row of studyRows) {
       row.hidden = mode === "size" ? row.dataset.rate !== "80" : mode !== "all" && row.dataset.n !== mode;
     }
-      const label = comparison.selectedOptions[0].textContent;
+    const label = comparison.selectedOptions[0].textContent;
     study.caption.textContent = label + " · Mean RMSE on missing entries over 50 runs per setting";
+    const size = mode === "100" ? "100" : "200";
+    const example = studyRows.find(row => row.dataset.n === size && row.dataset.rate === "80");
+    const difference = example.cells[3];
+    byId("paired-example").textContent = "At " + size + " × " + size + " with 80% missing, the mean difference was "
+      + difference.firstChild.textContent + ". I computed the difference within each of the 50 test runs. "
+      + "The standard deviation of these differences divided by √50 gives a Monte Carlo standard error of "
+      + difference.querySelector("small").textContent.slice(1) + ".";
   }
   filterStudy();
   comparison.addEventListener("change", filterStudy);
@@ -23,11 +30,13 @@
   if (!data || !canvases.every(canvas => canvas.getContext("2d"))) return;
 
   const controls = byId("controls");
+  const goals = document.querySelector(".goal");
+  const scores = document.querySelector(".score-table tbody").rows;
   const row = byId("row");
   const col = byId("col");
   const outputs = ["truth", "observed", "estimate", "error"].map(byId);
   const { n, truth } = data;
-  let matrices;
+  let matrices, current;
 
   // Each palette and its legend use the same stops for every setting.
   function palette(id, min, max, stops) {
@@ -82,12 +91,39 @@
     });
   }
 
+  function showDecision() {
+    const cross = goals.querySelector(":checked").value === "cross";
+    const score = cross ? "lowRmse" : "rmse";
+    const delta = current.difference[score];
+    const se = current.difference[cross ? "lowSe" : "se"];
+    const change = (100 * Math.abs(delta) / current.unweighted[score]).toFixed(2);
+    const target = cross ? "the other genre" : "all missing ratings";
+    const finding = byId("finding");
+    const decision = document.createElement("strong");
+    let reason;
+    if (current.pattern === "uniform") {
+      decision.textContent = "Both methods give the same predictions.";
+      reason = "Every rating has the same chance of appearing, so every normalized weight is one. The fits agree for either scoring choice.";
+    } else if (Math.abs(delta) < se) {
+      decision.textContent = "I would keep the unweighted fit for " + target + ".";
+      reason = "The difference in mean RMSE (" + delta.toFixed(5).replace("-", "−")
+        + ") is smaller than one Monte Carlo standard error (" + se.toFixed(5) + ").";
+    } else {
+      decision.textContent = "I would use " + (delta < 0 ? "IPW" : "the unweighted fit") + " for " + target + ".";
+      reason = "In these 20 runs, weighting " + (delta < 0 ? "reduced" : "increased")
+        + " mean RMSE by " + change + "%, from " + current.unweighted[score].toFixed(5)
+        + " to " + current.ipw[score].toFixed(5) + ".";
+    }
+    scores[0].classList.toggle("selected", !cross);
+    scores[1].classList.toggle("selected", cross);
+    finding.replaceChildren(decision, " " + reason);
+  }
+
   function showScores(run, method) {
-    const rows = document.querySelector(".score-table tbody").rows;
     const methods = [run.unweighted, run.ipw, run.difference];
     [["rmse", "se"], ["lowRmse", "lowSe"]].forEach(([metric, error], i) => {
       methods.forEach((method, j) => {
-        const cell = rows[i].cells[j + 1];
+        const cell = scores[i].cells[j + 1];
         const se = document.createElement("small");
         se.textContent = "±" + method[error].toFixed(5);
         cell.replaceChildren(method[metric].toFixed(5).replace("-", "−"), se);
@@ -97,28 +133,17 @@
     const peer = data.cases.find(c => c.missing === run.missing && c.noise === run.noise && c.pattern !== run.pattern);
     const [uniform, block] = run.pattern === "block" ? [peer, run] : [run, peer];
     const name = method === "ipw" ? "IPW" : "the unweighted fit";
-    const comparison = "With " + name + ", mean RMSE is " + uniform[method].rmse.toFixed(5)
-      + " under uniform sampling and " + block[method].rmse.toFixed(5) + " under block sampling. ";
-    const delta = run.difference;
-    function direction(value) {
-      if (value === 0) return "did not change";
-      return value < 0 ? "reduced" : "increased";
-    }
-    let finding;
-    if (run.pattern === "uniform") {
-      finding = "Here every rating has the same chance of appearing. The normalized weights are all one, so the two fits agree.";
-    } else {
-      finding = "In the two less observed blocks, IPW " + direction(delta.lowRmse) + " the mean error. ";
-      finding += Math.abs(delta.rmse) < delta.se
-        ? "Across all missing entries, the difference was smaller than one Monte Carlo standard error."
-        : "Across all missing entries, IPW " + direction(delta.rmse) + " the mean error.";
-    }
-    byId("finding").textContent = comparison + finding;
+    byId("pattern-finding").textContent = "With " + name + ", mean RMSE on missing ratings is " + uniform[method].rmse.toFixed(5)
+      + " under uniform sampling and " + block[method].rmse.toFixed(5) + " under block sampling.";
+    byId("score-context").textContent = (run.pattern === "uniform" ? "Uniform" : "By block")
+      + " · " + run.missing + "% missing · Noise SD " + run.noise;
+    showDecision();
   }
 
   function update() {
     const { pattern, noise, missing, method } = Object.fromEntries(new FormData(controls));
     const run = data.cases.find(c => c.missing === Number(missing) && c.pattern === pattern && c.noise === Number(noise));
+    current = run;
     const fit = run[method].fit;
     const rate = 100 - run.missing;
     const description = pattern === "uniform"
@@ -151,12 +176,16 @@
   }
   byId("reset").addEventListener("click", () => {
     controls.reset();
+    goals.querySelector('[value="all"]').checked = true;
     row.value = row.defaultValue;
     col.value = col.defaultValue;
     update();
   });
   controls.addEventListener("change", update);
+  goals.addEventListener("change", showDecision);
   update();
   byId("fallback").hidden = true;
   byId("demo").hidden = false;
+  byId("priority-fallback").hidden = true;
+  byId("score-controls").hidden = false;
 })();

@@ -18,9 +18,10 @@
   <meta property="og:image:alt" content="Kai-Shiang (Tomy) Fan — statistics, machine learning, and Bayesian modeling">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="../../styles.css?v=20261212-twin">
-  <link rel="stylesheet" href="matrix.css?v=20261212-matrix">
+  <link rel="stylesheet" href="../../research.css?v=20261212-evidence">
+  <link rel="stylesheet" href="matrix.css?v=20261212-decisions">
   <script defer src="demo-data.js?v=20261212-matrix"></script>
-  <script defer src="matrix.js?v=20261212-matrix"></script>
+  <script defer src="matrix.js?v=20261212-decisions"></script>
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -44,11 +45,13 @@
         <h1 id="question">If 80% of the data is missing, does it matter which 80%?</h1>
         <p class="note-meta">Matrix completion · Research in progress</p>
         <p class="note-deck">Suppose one group of viewers mostly rates comedies and another mostly rates dramas. How well can we predict what each group would think of the other genre?</p>
-        <p class="note-deck">The pattern matters. In my simulation study, giving more weight to rarely observed entries helped recover missing values. The size of the improvement depended on the matrix size and the missing rate.</p>
+        <p class="note-deck">In a teaching example with 80% of ratings missing, weighting reduced the error for the less frequently rated genre by 4.5%. Across all missing ratings, the error barely changed. I would decide which predictions matter most before choosing a method.</p>
         <nav class="feature-links" aria-label="In this case study">
           <a href="#experiment">Try the simulation</a>
+          <a href="#priority">Choose what to score</a>
           <a href="#decisions">Research decisions</a>
           <a href="#results">Study results</a>
+          <a href="#evidence">Evidence</a>
         </nav>
       </header>
 
@@ -63,7 +66,7 @@
               <div><img src="block.svg" width="120" height="120" alt="Most observations are in the upper left and lower right.">By block</div>
               <figcaption>Each sample has 320 observed ratings out of 1,600. Teal squares mark observations.</figcaption>
             </figure>
-            <p>With 80% missing and a noise standard deviation of 0.1, both methods had a mean root mean squared error (RMSE) of 0.18299 under uniform sampling. With block sampling, the unweighted and weighted errors were 0.20805 and 0.20860. In the two less frequently observed blocks, weighting reduced the error from 0.24206 to 0.23116.</p>
+            <p>With 80% missing and a noise standard deviation of 0.1, both methods gave the same predictions under uniform sampling. The root mean squared error (RMSE) averaged 0.18299 over 20 runs. With block sampling, the unweighted and weighted errors were 0.20805 and 0.20860. In the two less frequently observed blocks, weighting reduced the error from 0.24206 to 0.23116.</p>
           </div>
 
           <div id="demo" hidden>
@@ -119,18 +122,36 @@
               </figcaption>
             </figure>
             <p class="fine">The maps show the first of 20 runs. The first three use the same scale. Darker orange indicates larger errors, including on observed cells.</p>
-            <div aria-live="polite" aria-atomic="true">
-              <p id="finding" class="finding"></p>
+            <p id="pattern-finding" class="fine"></p>
+          </div>
+
+          <div id="priority">
+            <h3>Which predictions matter most?</h3>
+            <p>In the block example, each group of viewers rates one genre more often. The upper right and lower left blocks represent the other genre. Change which ratings count toward the score to compare inverse probability weighting (IPW) with the unweighted fit.</p>
+            <p id="priority-fallback">With 80% missing and noise SD 0.1 under block sampling, I would keep the unweighted fit for overall accuracy. Its difference from IPW is smaller than one Monte Carlo standard error. For the other genre, I would use IPW. It lowers the mean error by 4.5%.</p>
+            <div id="score-controls" hidden>
+              <div class="priority-context fine">
+                <span id="score-context"></span>
+                <a href="#experiment">Change settings</a>
+              </div>
+              <fieldset class="goal" aria-label="Which missing ratings should we score?">
+                <div class="choices">
+                  <label><input type="radio" name="goal" value="all" checked><span><i class="score-icon" aria-hidden="true"></i>All missing ratings</span></label>
+                  <label><input type="radio" name="goal" value="cross"><span><i class="score-icon cross" aria-hidden="true"></i>Other genre only</span></label>
+                </div>
+              </fieldset>
+              <p id="finding" class="finding" aria-live="polite" aria-atomic="true"></p>
+              <table class="note-table score-table" aria-describedby="score-help">
+                <caption>Root mean squared error (RMSE) on missing ratings, averaged over 20 runs</caption>
+                <thead><tr><th scope="col">Ratings</th><th scope="col">Unweighted</th><th scope="col">IPW</th><th scope="col">Difference</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">All</th><td></td><td></td><td></td></tr>
+                  <tr><th scope="row">Other genre</th><td></td><td></td><td></td></tr>
+                </tbody>
+              </table>
+              <p id="score-help" class="fine">Lower is better. The difference is IPW minus unweighted, calculated before rounding. Each ± value is one Monte Carlo standard error. For the difference, I compare the two fits within each run first.</p>
+              <p class="fine">My rule of thumb for this example is to keep the simpler, unweighted fit when the gap is smaller than one Monte Carlo standard error of the difference. Otherwise I choose the fit with the lower mean RMSE.</p>
             </div>
-            <table class="note-table score-table" aria-describedby="score-help">
-              <caption>Mean root mean squared error (RMSE) on missing entries over 20 runs</caption>
-              <thead><tr><th scope="col">Where scored</th><th scope="col">Unweighted</th><th scope="col">IPW</th><th scope="col">Difference</th></tr></thead>
-              <tbody>
-                <tr><th scope="row">All blocks</th><td></td><td></td><td></td></tr>
-                <tr><th scope="row">Upper right &amp; lower left</th><td></td><td></td><td></td></tr>
-              </tbody>
-            </table>
-            <p id="score-help" class="fine">Lower is better. The difference is IPW minus unweighted, calculated before rounding. Each ± value is one Monte Carlo standard error. For the difference, we compare both fits within each run first.</p>
           </div>
 
           <details class="note-detail">
@@ -146,7 +167,7 @@
           <h2 id="decisions-title">When should a rating count more?</h2>
           <p>Matrix completion uses patterns shared across rows and columns to estimate missing values. For example, two viewers who gave similar ratings to several films may also agree on a film that only one of them rated.</p>
           <p>An unweighted fit gives each observed rating the same influence on the loss. In the block example at 80% missing, a rating in one block has a 30% chance of appearing and a rating in another has a 10% chance. With IPW, the second rating receives three times as much weight as the first.</p>
-          <p>The trade-off is that a single noisy rating can then have a large influence. I compare both methods on the same missing entries. For the teaching example, I also check the two less frequently observed blocks separately.</p>
+          <p>That extra weight also gives a single noisy rating more influence. I would compare the two methods on the same missing entries and use the error for the group I intend to predict. The <a href="#priority">choice of what to score</a> changes how I judge the fits. Both fits use the same training data either way.</p>
           <details class="note-detail">
             <summary>Estimating the weights and fitting a low-rank matrix</summary>
             <p>In the research simulation, I estimate groups from the pattern of observed entries using a spectral embedding followed by k-means. Within each pair of groups, the fraction of observed entries estimates the observation probability. I use a lower bound of 0.02 to keep the inverse weights finite.</p>
@@ -186,30 +207,31 @@
           <table id="study" class="note-table" aria-describedby="study-help">
             <caption aria-live="polite">Mean RMSE on missing entries over 50 runs per setting</caption>
             <thead>
-              <tr><th scope="col">Size <i>n</i><br>Missing</th><th scope="col">Unweighted</th><th scope="col">IPW</th><th scope="col">Reduction</th></tr>
+              <tr><th scope="col" aria-label="Size n and percent missing"><i>n</i><br><span class="missing-label">Missing</span></th><th scope="col">Baseline</th><th scope="col">IPW</th><th scope="col">Difference</th><th scope="col">Drop</th></tr>
             </thead>
             <tbody>
-              <tr data-n="80" data-rate="80"><th scope="row">80<small>80%</small></th><td>0.21454<small>±0.01143</small><i style="width:85.816%"></i></td><td>0.20054<small>±0.01099</small><i style="width:80.215%"></i></td><td>6.53%</td></tr>
-              <tr data-n="100" data-rate="10"><th scope="row">100<small>10%</small></th><td>0.03421<small>±0.00030</small><i style="width:13.683%"></i></td><td>0.03411<small>±0.00030</small><i style="width:13.644%"></i></td><td>0.29%</td></tr>
-              <tr data-n="100" data-rate="20"><th scope="row">100<small>20%</small></th><td>0.03712<small>±0.00036</small><i style="width:14.850%"></i></td><td>0.03685<small>±0.00035</small><i style="width:14.739%"></i></td><td>0.75%</td></tr>
-              <tr data-n="100" data-rate="30"><th scope="row">100<small>30%</small></th><td>0.04117<small>±0.00048</small><i style="width:16.467%"></i></td><td>0.03978<small>±0.00040</small><i style="width:15.913%"></i></td><td>3.37%</td></tr>
-              <tr data-n="100" data-rate="40"><th scope="row">100<small>40%</small></th><td>0.04547<small>±0.00054</small><i style="width:18.189%"></i></td><td>0.04415<small>±0.00043</small><i style="width:17.661%"></i></td><td>2.90%</td></tr>
-              <tr data-n="100" data-rate="50"><th scope="row">100<small>50%</small></th><td>0.05208<small>±0.00075</small><i style="width:20.833%"></i></td><td>0.05079<small>±0.00056</small><i style="width:20.316%"></i></td><td>2.48%</td></tr>
-              <tr data-n="100" data-rate="60"><th scope="row">100<small>60%</small></th><td>0.06325<small>±0.00112</small><i style="width:25.300%"></i></td><td>0.06194<small>±0.00082</small><i style="width:24.775%"></i></td><td>2.08%</td></tr>
-              <tr data-n="100" data-rate="70"><th scope="row">100<small>70%</small></th><td>0.08590<small>±0.00204</small><i style="width:34.359%"></i></td><td>0.07748<small>±0.00140</small><i style="width:30.992%"></i></td><td>9.80%</td></tr>
-              <tr data-n="100" data-rate="80"><th scope="row">100<small>80%</small></th><td>0.16537<small>±0.00700</small><i style="width:66.150%"></i></td><td>0.14996<small>±0.00652</small><i style="width:59.986%"></i></td><td>9.32%</td></tr>
-              <tr data-n="200" data-rate="10"><th scope="row">200<small>10%</small></th><td>0.02715<small>±0.00015</small><i style="width:10.861%"></i></td><td>0.02708<small>±0.00015</small><i style="width:10.831%"></i></td><td>0.27%</td></tr>
-              <tr data-n="200" data-rate="20"><th scope="row">200<small>20%</small></th><td>0.02878<small>±0.00019</small><i style="width:11.513%"></i></td><td>0.02791<small>±0.00017</small><i style="width:11.165%"></i></td><td>3.02%</td></tr>
-              <tr data-n="200" data-rate="30"><th scope="row">200<small>30%</small></th><td>0.03101<small>±0.00023</small><i style="width:12.403%"></i></td><td>0.02947<small>±0.00019</small><i style="width:11.790%"></i></td><td>4.94%</td></tr>
-              <tr data-n="200" data-rate="40"><th scope="row">200<small>40%</small></th><td>0.03319<small>±0.00025</small><i style="width:13.274%"></i></td><td>0.03149<small>±0.00019</small><i style="width:12.597%"></i></td><td>5.10%</td></tr>
-              <tr data-n="200" data-rate="50"><th scope="row">200<small>50%</small></th><td>0.03667<small>±0.00031</small><i style="width:14.668%"></i></td><td>0.03474<small>±0.00020</small><i style="width:13.898%"></i></td><td>5.25%</td></tr>
-              <tr data-n="200" data-rate="60"><th scope="row">200<small>60%</small></th><td>0.04231<small>±0.00042</small><i style="width:16.925%"></i></td><td>0.03983<small>±0.00026</small><i style="width:15.931%"></i></td><td>5.87%</td></tr>
-              <tr data-n="200" data-rate="70"><th scope="row">200<small>70%</small></th><td>0.05445<small>±0.00075</small><i style="width:21.781%"></i></td><td>0.05046<small>±0.00043</small><i style="width:20.184%"></i></td><td>7.33%</td></tr>
-              <tr data-n="200" data-rate="80"><th scope="row">200<small>80%</small></th><td>0.09454<small>±0.00235</small><i style="width:37.815%"></i></td><td>0.07838<small>±0.00182</small><i style="width:31.352%"></i></td><td>17.09%</td></tr>
-              <tr data-n="400" data-rate="80"><th scope="row">400<small>80%</small></th><td>0.05657<small>±0.00090</small><i style="width:22.627%"></i></td><td>0.04846<small>±0.00040</small><i style="width:19.385%"></i></td><td>14.33%</td></tr>
+              <tr data-n="80" data-rate="80"><th scope="row">80<small>80%</small></th><td>0.21454<small>±0.01143</small><i style="width:85.816%"></i></td><td>0.20054<small>±0.01099</small><i style="width:80.215%"></i></td><td>−0.01400<small>±0.00118</small></td><td>6.53%</td></tr>
+              <tr data-n="100" data-rate="10"><th scope="row">100<small>10%</small></th><td>0.03421<small>±0.00030</small><i style="width:13.683%"></i></td><td>0.03411<small>±0.00030</small><i style="width:13.644%"></i></td><td>−0.00010<small>±0.00001</small></td><td>0.29%</td></tr>
+              <tr data-n="100" data-rate="20"><th scope="row">100<small>20%</small></th><td>0.03712<small>±0.00036</small><i style="width:14.850%"></i></td><td>0.03685<small>±0.00035</small><i style="width:14.739%"></i></td><td>−0.00028<small>±0.00003</small></td><td>0.75%</td></tr>
+              <tr data-n="100" data-rate="30"><th scope="row">100<small>30%</small></th><td>0.04117<small>±0.00048</small><i style="width:16.467%"></i></td><td>0.03978<small>±0.00040</small><i style="width:15.913%"></i></td><td>−0.00139<small>±0.00011</small></td><td>3.37%</td></tr>
+              <tr data-n="100" data-rate="40"><th scope="row">100<small>40%</small></th><td>0.04547<small>±0.00054</small><i style="width:18.189%"></i></td><td>0.04415<small>±0.00043</small><i style="width:17.661%"></i></td><td>−0.00132<small>±0.00018</small></td><td>2.90%</td></tr>
+              <tr data-n="100" data-rate="50"><th scope="row">100<small>50%</small></th><td>0.05208<small>±0.00075</small><i style="width:20.833%"></i></td><td>0.05079<small>±0.00056</small><i style="width:20.316%"></i></td><td>−0.00129<small>±0.00024</small></td><td>2.48%</td></tr>
+              <tr data-n="100" data-rate="60"><th scope="row">100<small>60%</small></th><td>0.06325<small>±0.00112</small><i style="width:25.300%"></i></td><td>0.06194<small>±0.00082</small><i style="width:24.775%"></i></td><td>−0.00131<small>±0.00040</small></td><td>2.08%</td></tr>
+              <tr data-n="100" data-rate="70"><th scope="row">100<small>70%</small></th><td>0.08590<small>±0.00204</small><i style="width:34.359%"></i></td><td>0.07748<small>±0.00140</small><i style="width:30.992%"></i></td><td>−0.00842<small>±0.00075</small></td><td>9.80%</td></tr>
+              <tr data-n="100" data-rate="80"><th scope="row">100<small>80%</small></th><td>0.16537<small>±0.00700</small><i style="width:66.150%"></i></td><td>0.14996<small>±0.00652</small><i style="width:59.986%"></i></td><td>−0.01541<small>±0.00114</small></td><td>9.32%</td></tr>
+              <tr data-n="200" data-rate="10"><th scope="row">200<small>10%</small></th><td>0.02715<small>±0.00015</small><i style="width:10.861%"></i></td><td>0.02708<small>±0.00015</small><i style="width:10.831%"></i></td><td>−0.00007<small>±0.00001</small></td><td>0.27%</td></tr>
+              <tr data-n="200" data-rate="20"><th scope="row">200<small>20%</small></th><td>0.02878<small>±0.00019</small><i style="width:11.513%"></i></td><td>0.02791<small>±0.00017</small><i style="width:11.165%"></i></td><td>−0.00087<small>±0.00003</small></td><td>3.02%</td></tr>
+              <tr data-n="200" data-rate="30"><th scope="row">200<small>30%</small></th><td>0.03101<small>±0.00023</small><i style="width:12.403%"></i></td><td>0.02947<small>±0.00019</small><i style="width:11.790%"></i></td><td>−0.00153<small>±0.00005</small></td><td>4.94%</td></tr>
+              <tr data-n="200" data-rate="40"><th scope="row">200<small>40%</small></th><td>0.03319<small>±0.00025</small><i style="width:13.274%"></i></td><td>0.03149<small>±0.00019</small><i style="width:12.597%"></i></td><td>−0.00169<small>±0.00008</small></td><td>5.10%</td></tr>
+              <tr data-n="200" data-rate="50"><th scope="row">200<small>50%</small></th><td>0.03667<small>±0.00031</small><i style="width:14.668%"></i></td><td>0.03474<small>±0.00020</small><i style="width:13.898%"></i></td><td>−0.00193<small>±0.00013</small></td><td>5.25%</td></tr>
+              <tr data-n="200" data-rate="60"><th scope="row">200<small>60%</small></th><td>0.04231<small>±0.00042</small><i style="width:16.925%"></i></td><td>0.03983<small>±0.00026</small><i style="width:15.931%"></i></td><td>−0.00248<small>±0.00020</small></td><td>5.87%</td></tr>
+              <tr data-n="200" data-rate="70"><th scope="row">200<small>70%</small></th><td>0.05445<small>±0.00075</small><i style="width:21.781%"></i></td><td>0.05046<small>±0.00043</small><i style="width:20.184%"></i></td><td>−0.00399<small>±0.00038</small></td><td>7.33%</td></tr>
+              <tr data-n="200" data-rate="80"><th scope="row">200<small>80%</small></th><td>0.09454<small>±0.00235</small><i style="width:37.815%"></i></td><td>0.07838<small>±0.00182</small><i style="width:31.352%"></i></td><td>−0.01616<small>±0.00092</small></td><td>17.09%</td></tr>
+              <tr data-n="400" data-rate="80"><th scope="row">400<small>80%</small></th><td>0.05657<small>±0.00090</small><i style="width:22.627%"></i></td><td>0.04846<small>±0.00040</small><i style="width:19.385%"></i></td><td>−0.00811<small>±0.00054</small></td><td>14.33%</td></tr>
             </tbody>
           </table>
-          <p id="study-help" class="fine">Each matrix is <i>n</i> × <i>n</i>. Bars show mean RMSE on a common scale from 0 to 0.25. Each ± value is one Monte Carlo standard error. Reduction is the drop in mean RMSE relative to the unweighted mean.</p>
+          <p id="study-help" class="fine">The first column gives the matrix size <i>n</i> and target percentage missing. The baseline is the unweighted fit. Bars show mean RMSE from 0 to 0.25. Difference is IPW minus baseline, so negative values favor IPW. Drop is the percentage reduction from the baseline. Each ± value is one Monte Carlo standard error.</p>
+          <p id="paired-example">At 200 × 200 with 80% missing, IPW lowered mean RMSE by 0.01616. To see how much this comparison varies across simulations, I calculated the difference within each run. The standard deviation of those 50 differences divided by √50 gives a Monte Carlo standard error of 0.00092.</p>
           <details class="note-detail">
             <summary>How I compared the two methods</summary>
             <p>I simulated rank-two matrices with four equally sized groups and Gaussian noise with standard deviation 0.1. Entries within a group were more likely to be observed. At 80% target missingness, the observation probabilities were 46.25% within groups and 11.25% between groups. The actual number observed varied across runs.</p>
@@ -219,7 +241,31 @@
           <p class="download"><a href="study.csv" download>Download the study results (CSV)</a></p>
         </section>
       </div>
-      <p class="note-end"><a href="../../#research"><span aria-hidden="true">←</span> Back to featured research</a></p>
+      <aside class="evidence" id="evidence" aria-labelledby="evidence-title">
+        <h2 id="evidence-title">Research evidence</h2>
+        <dl>
+          <dt>My contribution</dt>
+          <dd>I implemented inverse probability weighting in R, estimated observation probabilities from the missing data pattern and compared both fits on the same missing entries.</dd>
+          <dt>Research decision</dt>
+          <dd>I scored the <a href="#priority">other genre separately</a> in the teaching example. In the larger study, I tuned each method on separate simulations and paired the errors by test run.</dd>
+          <dt>Limitations</dt>
+          <dd>The teaching example uses known probabilities. The research study estimates them and uses a different data model. Its overall results cannot tell us how much each group benefits.</dd>
+          <dt>Code and data</dt>
+          <dd>
+            <ul>
+              <li><a href="generate_demo.py" download>Teaching simulation (Python)</a></li>
+              <li><a href="demo-data.js" download>Teaching results (JS)</a></li>
+              <li><a href="study.csv" download>18 study settings (CSV)</a></li>
+              <li><a href="export_results.py" download>Paired error calculation (Python)</a></li>
+            </ul>
+            <p class="scope">The Python simulation rebuilds the teaching example with NumPy. The CSV reports study averages and paired comparisons. Recomputing their standard errors requires the individual test results from the research archive.</p>
+          </dd>
+        </dl>
+      </aside>
+      <nav class="note-end case-links" aria-label="More research">
+        <a href="../../#research"><span aria-hidden="true">←</span> Back to featured research</a>
+        <a href="../../lab/digital-twin/">Checking uncertainty in a digital twin <span aria-hidden="true">→</span></a>
+      </nav>
     </article>
   </main>
   <footer class="site-footer">

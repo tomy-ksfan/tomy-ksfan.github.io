@@ -18,12 +18,12 @@
     estimate: {
       lines: [["before", "Before update"], ["after", "After update"]],
       ticks: [0, .05, .10, .15, .20], digits: 5, unit: " mm",
-      note: "Root mean squared distance between the estimated surface and simulated truth. A lower value after the update means the estimate improved."
+      note: "How close is the estimate to the true shape? This is the root mean squared distance between 1,024 pairs of corresponding surface points. A lower value after the sensor update means the estimate improved."
     },
     target: {
       lines: [["target", "First-hit forecast"]],
       ticks: [0, 150, 300, 450, 600], digits: 2, unit: " mm²",
-      note: "Mean squared coordinate error to the target after the selected plan’s first predicted hit. This measures progress toward the target, not accuracy against simulated truth."
+      note: "Mean squared coordinate error to the target after the selected plan’s first predicted hit. This measures progress toward the desired shape."
     },
     nis: {
       lines: [["full", "All coordinates"], ["projected", "52 modes"]],

@@ -1,0 +1,61 @@
+/* Shared by the homepage and the research cases. */
+.intro-question {
+  grid-column: 1 / -1;
+  max-width: var(--copy-width);
+  margin-top: 22px;
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1.45;
+  text-wrap: balance;
+}
+.intro-question + .intro-bio { margin-top: 10px; }
+.research-list .feature-links { column-gap: 20px; }
+
+.evidence {
+  margin-top: 34px;
+  padding-top: 28px;
+  border-top: 1px solid var(--line);
+}
+.evidence h2 { margin-bottom: 18px; font-size: 23px; font-weight: 500; line-height: 1.4; }
+.evidence dl {
+  display: grid;
+  grid-template-columns: 142px minmax(0, 1fr);
+  gap: 14px 20px;
+  font-size: 16px;
+  line-height: 1.7;
+}
+.evidence dt { font-weight: 500; }
+.evidence dd { color: var(--muted); }
+.evidence ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  list-style: none;
+  padding: 0;
+  gap: 8px 18px;
+  font-size: 15px;
+}
+.evidence .scope { margin-top: 10px; font-size: 14px; line-height: 1.6; }
+.case-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px 20px;
+  border-top: 1px solid var(--line);
+  padding-top: 22px;
+}
+@media (max-width: 685px) {
+  .evidence dl { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .evidence dd + dt { margin-top: 10px; }
+  .evidence h2 { font-size: 21px; margin-bottom: 14px; }
+  .evidence ul { gap: 8px 16px; }
+}
+@media (max-width: 520px) {
+  .intro-question { font-size: 18px; }
+  .evidence ul { grid-template-columns: 1fr; }
+  .case-links { flex-direction: column; }
+}
+@media (pointer: coarse) {
+  .evidence ul a { display: inline-flex; align-items: center; min-height: 44px; }
+  .evidence ul, .case-links { row-gap: 0; }
+}
