@@ -5,27 +5,27 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#ffffff">
 
-  <title>Kai-Shiang (Tomy) Fan | Statistics Ph.D. Student</title>
-  <meta name="description" content="Kai-Shiang (Tomy) Fan is an Ohio State Statistics Ph.D. student researching matrix completion, Bayesian state-space models, and applied machine learning.">
+  <title>Kai-Shiang (Tomy) Fan | Statistics Ph.D. Student at Ohio State</title>
+  <meta name="description" content="Tomy Fan is a Statistics Ph.D. student at Ohio State studying matrix completion and Bayesian digital twins. Explore an interactive study of missing data.">
   <link rel="canonical" href="https://tomy-ksfan.github.io/">
   <link rel="icon" type="image/webp" href="files/headshot.webp">
 
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://tomy-ksfan.github.io/">
   <meta property="og:site_name" content="Kai-Shiang (Tomy) Fan">
-  <meta property="og:title" content="Kai-Shiang (Tomy) Fan | Statistics Ph.D. Student">
-  <meta property="og:description" content="Research on matrix completion with non-uniform missingness and Bayesian state-space models for digital twins.">
+  <meta property="og:title" content="Kai-Shiang (Tomy) Fan | Statistics Ph.D. Student at Ohio State">
+  <meta property="og:description" content="How observation patterns affect matrix completion and how Bayesian digital twins use noisy measurements to update predictions.">
   <meta property="og:image" content="https://tomy-ksfan.github.io/files/og-card.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Kai-Shiang (Tomy) Fan — statistics, machine learning, and Bayesian modeling">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Kai-Shiang (Tomy) Fan | Statistics Ph.D. Student">
-  <meta name="twitter:description" content="Research on matrix completion with non-uniform missingness and Bayesian state-space models for digital twins.">
+  <meta name="twitter:title" content="Kai-Shiang (Tomy) Fan | Statistics Ph.D. Student at Ohio State">
+  <meta name="twitter:description" content="How observation patterns affect matrix completion and how Bayesian digital twins use noisy measurements to update predictions.">
   <meta name="twitter:image" content="https://tomy-ksfan.github.io/files/og-card.jpg">
   <meta name="twitter:image:alt" content="Kai-Shiang (Tomy) Fan — statistics, machine learning, and Bayesian modeling">
 
-  <link rel="stylesheet" href="styles.css?v=20261110-type">
+  <link rel="stylesheet" href="styles.css?v=20261212-twin">
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -73,10 +73,10 @@
       <nav aria-label="Primary navigation">
         <a href="#research">Research</a>
         <a href="#experience">Experience</a>
-        <a href="#education">Education</a>
         <a href="#work">Work</a>
-        <a href="#contact">Contact</a>
+        <a href="#education">Education</a>
         <a href="#notes">Notes</a>
+        <a href="#contact">Contact</a>
       </nav>
     </div>
   </header>
@@ -87,7 +87,7 @@
         <h1 id="intro-title">Kai-Shiang (Tomy) Fan</h1>
         <p class="affiliation">Statistics Ph.D. student · The Ohio State University</p>
         <p class="intro-bio">
-          I study matrix completion when entries have different probabilities of being observed. I also work on Bayesian state-space models for digital twin systems.
+          I develop statistical methods for incomplete data and decision-making under uncertainty. My research focuses on matrix completion and Bayesian digital twins.
         </p>
         <ul class="intro-links" aria-label="Contact and profiles">
           <li><a href="mailto:fan.1317@osu.edu">Email</a></li>
@@ -96,28 +96,47 @@
         </ul>
       </div>
 
-      <picture class="portrait">
-        <source srcset="files/headshot.webp" type="image/webp">
-        <img src="files/headshot.jpg" alt="Kai-Shiang (Tomy) Fan at the Grand Canyon" width="1170" height="1140" fetchpriority="high" decoding="async">
-      </picture>
+      <div class="portrait">
+        <img src="files/headshot.webp" alt="Kai-Shiang (Tomy) Fan at the Grand Canyon" width="960" height="935" fetchpriority="high" decoding="async">
+      </div>
     </section>
 
     <section class="content-section" id="research" aria-labelledby="research-title">
       <div class="section-label">
-        <h2 id="research-title">Research</h2>
+        <h2 id="research-title">Featured research</h2>
       </div>
-      <div class="section-body item-list">
-        <article>
-          <h3>Matrix completion and missing data</h3>
-          <p>I study inverse-probability-weighted estimators for low-rank matrix completion when some entries are more likely to be observed than others.</p>
+      <div class="section-body item-list research-list">
+        <article class="research-feature">
+          <div>
+            <h3><a href="lab/matrix-completion/">If 80% of the data is missing, does it matter which 80%?</a></h3>
+            <p>In a simulation, predictions were less accurate when viewers mostly rated one genre, even with the same number of ratings. Can weighting help recover the missing ratings?</p>
+            <div class="feature-links">
+              <a href="lab/matrix-completion/" aria-label="Read the case study on matrix completion">Read the case study <span aria-hidden="true">→</span></a>
+              <a href="lab/matrix-completion/#experiment">Try the simulation</a>
+            </div>
+          </div>
+          <figure class="mask-pair">
+            <div><img src="lab/matrix-completion/uniform.svg" width="120" height="120" alt="Observed cells scattered across the matrix.">Uniform</div>
+            <div><img src="lab/matrix-completion/block.svg" width="120" height="120" alt="More cells observed in the upper left and lower right.">By block</div>
+            <figcaption>Each sample shows 320 of 1,600 entries.</figcaption>
+          </figure>
         </article>
-        <article>
-          <h3>Bayesian dynamic modeling</h3>
-          <p>My work on digital twins uses Bayesian state-space models, with a focus on real-time estimation, uncertainty quantification, and robustness.</p>
-        </article>
-        <article>
-          <h3>Machine learning evaluation</h3>
-          <p>I evaluate how predictive models perform and where they fail in financial, text, and large-language-model applications.</p>
+        <article class="research-feature">
+          <div>
+            <h3><a href="lab/digital-twin/">How do we make decisions with an imperfect model?</a></h3>
+            <p>A Bayesian digital twin uses noisy measurements to track how a metal billet changes shape. I study how errors in that estimate affect the choice of the next hit.</p>
+            <div class="feature-links">
+              <a href="lab/digital-twin/" aria-label="Read the case study on Bayesian digital twins">Read the case study <span aria-hidden="true">→</span></a>
+              <a href="lab/digital-twin/#experiment">Explore 30 rounds</a>
+            </div>
+          </div>
+          <figure class="billet-preview">
+            <div class="billet-view">
+              <img src="lab/digital-twin/surfaces/15.webp" width="1080" height="480" alt="The estimated billet has a narrow center and thicker ends.">
+              <img src="lab/digital-twin/surfaces/target.svg" width="1080" height="480" alt="">
+            </div>
+            <figcaption>Estimated shape after 15 hits. The dashed outline marks the target.</figcaption>
+          </figure>
         </article>
       </div>
     </section>
@@ -160,6 +179,41 @@
           </div>
         </li>
       </ol>
+    </section>
+
+    <section class="content-section" id="work" aria-labelledby="work-title">
+      <div class="section-label">
+        <h2 id="work-title">Other projects</h2>
+      </div>
+      <ul class="section-body project-list">
+        <li>
+          <a href="https://github.com/tomy-ksfan/tomy-ksfan/tree/main/Research">
+            <span>
+              <strong>Financial Risk &amp; AML Modeling</strong>
+              <small>Work on stochastic ordering, fraud detection, and machine learning for financial risk.</small>
+            </span>
+            <span aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li>
+          <a href="https://github.com/tomy-ksfan/tomy-ksfan/tree/main/UIUC-Project/Statistical-Modeling-1-Case-Study">
+            <span>
+              <strong>Applied Statistical Case Studies</strong>
+              <small>Reproducible statistical case studies, from model selection and diagnostics to interpretation and communication.</small>
+            </span>
+            <span aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li>
+          <a href="https://github.com/tomy-ksfan/tomy-ksfan/tree/main/UIUC-Project/Shiny-App-Project">
+            <span>
+              <strong>COVID-19 Tracking Dashboard</strong>
+              <small>An R Shiny course project for exploring and presenting COVID-19 data.</small>
+            </span>
+            <span aria-hidden="true">↗</span>
+          </a>
+        </li>
+      </ul>
     </section>
 
     <section class="content-section" id="education" aria-labelledby="education-title">
@@ -211,51 +265,6 @@
       </dl>
     </section>
 
-    <section class="content-section" id="work" aria-labelledby="work-title">
-      <div class="section-label">
-        <h2 id="work-title">Selected work</h2>
-      </div>
-      <ul class="section-body project-list">
-        <li>
-          <a href="https://github.com/tomy-ksfan/tomy-ksfan/tree/main/Research">
-            <span>
-              <strong>Financial Risk &amp; AML Modeling</strong>
-              <small>Work on stochastic ordering, fraud detection, and machine learning for financial risk.</small>
-            </span>
-            <span aria-hidden="true">↗</span>
-          </a>
-        </li>
-        <li>
-          <a href="https://github.com/tomy-ksfan/tomy-ksfan/tree/main/UIUC-Project/Statistical-Modeling-1-Case-Study">
-            <span>
-              <strong>Applied Statistical Case Studies</strong>
-              <small>Reproducible statistical case studies, from model selection and diagnostics to interpretation and communication.</small>
-            </span>
-            <span aria-hidden="true">↗</span>
-          </a>
-        </li>
-        <li>
-          <a href="https://github.com/tomy-ksfan/tomy-ksfan/tree/main/UIUC-Project/Shiny-App-Project">
-            <span>
-              <strong>COVID-19 Tracking Dashboard</strong>
-              <small>An R Shiny course project for exploring and presenting COVID-19 data.</small>
-            </span>
-            <span aria-hidden="true">↗</span>
-          </a>
-        </li>
-      </ul>
-    </section>
-
-    <section class="content-section contact" id="contact" aria-labelledby="contact-title">
-      <div class="section-label">
-        <h2 id="contact-title">Contact</h2>
-      </div>
-      <div class="section-body">
-        <p>For questions about my work or possible collaborations, email me at:</p>
-        <p class="contact-line"><a href="mailto:fan.1317@osu.edu">fan.1317@osu.edu</a></p>
-      </div>
-    </section>
-
     <section class="content-section" id="notes" aria-labelledby="notes-title">
       <div class="section-label">
         <h2 id="notes-title">Notes</h2>
@@ -266,6 +275,16 @@
           <p>Fitting a line with least squares, interpreting its slope, and reading residuals. A small worked example, with a connection to the matrix formulation.</p>
           <p class="note-link"><a href="notes/linear-regression/">Read the note <span aria-hidden="true">→</span></a></p>
         </article>
+      </div>
+    </section>
+
+    <section class="content-section contact" id="contact" aria-labelledby="contact-title">
+      <div class="section-label">
+        <h2 id="contact-title">Contact</h2>
+      </div>
+      <div class="section-body">
+        <p>For questions about my work or possible collaborations, email me at:</p>
+        <p class="contact-line"><a href="mailto:fan.1317@osu.edu">fan.1317@osu.edu</a></p>
       </div>
     </section>
   </main>

@@ -1,0 +1,64 @@
+#update { font-variant-numeric: tabular-nums; }
+#update [hidden] { display: none; }
+.tu-controls {
+  display: grid;
+  grid-template-columns: 1.18fr 1fr 1fr;
+  gap: 26px;
+  margin-top: 20px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.tu-controls > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  column-gap: 8px;
+}
+.tu-controls span { color: var(--accent); font-weight: 500; }
+.tu-controls input {
+  grid-column: 1 / -1;
+  align-self: end;
+  width: 100%;
+  min-width: 0;
+  height: 36px;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+.tu-controls input:focus-visible, #tu-reset:focus-visible { outline: 3px solid #23788a; outline-offset: 3px; }
+.tu-figure { margin: 20px 0 0; padding: 14px 0; border-block: 1px solid var(--line); }
+.tu-figure svg { display: block; font: 15px var(--sans); color: var(--text); }
+.tu-track { fill: var(--text); }
+.tu-stat { fill: currentColor; font-weight: 500; }
+.tu-forecast { color: #455f77; }
+.tu-measure { color: #98511f; }
+.tu-estimate { color: var(--accent); font-weight: 500; }
+.tu-guide { stroke: var(--line); stroke-width: 1.5; }
+.tu-range { stroke: currentColor; stroke-width: 4; marker-start: url(#tu-end); marker-end: url(#tu-end); }
+.tu-center { stroke: currentColor; stroke-width: 2.5; fill: var(--white); }
+.tu-estimate .tu-center { fill: currentColor; }
+.tu-axis { fill: var(--muted); font-size: 13px; }
+.tu-figure figcaption { color: var(--muted); }
+.tu-result { display: flex; gap: 16px; align-items: baseline; margin-top: 16px; }
+#tu-reset {
+  border: 0;
+  padding: 0;
+  color: var(--accent);
+  background: none;
+  cursor: pointer;
+  font: 14px var(--sans);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  margin-left: auto;
+}
+#tu-reset:hover { color: var(--text); }
+@media (max-width: 740px) {
+  .tu-controls { grid-template-columns: 1fr; gap: 6px; }
+}
+@media (max-width: 420px) {
+  .tu-figure svg { font-size: 13px; }
+  .tu-result { gap: 10px; }
+}
+@media (pointer: coarse) {
+  .tu-controls input, #tu-reset { min-height: 44px; }
+}

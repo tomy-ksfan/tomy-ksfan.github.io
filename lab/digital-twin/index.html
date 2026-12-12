@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <title>Bayesian digital twins for forging | Tomy Fan</title>
+  <meta name="description" content="Follow 30 simulated forging rounds. Compare a digital twin’s forecasts with updated shapes and see how a change in priorities affects the next decision.">
+  <meta name="author" content="Kai-Shiang (Tomy) Fan">
+  <link rel="canonical" href="https://tomy-ksfan.github.io/lab/digital-twin/">
+  <link rel="icon" type="image/webp" href="../../files/headshot.webp">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://tomy-ksfan.github.io/lab/digital-twin/">
+  <meta property="og:site_name" content="Kai-Shiang (Tomy) Fan">
+  <meta property="og:title" content="How do we make decisions with an imperfect model?">
+  <meta property="og:description" content="One 30-hit forging simulation, four candidate plans per round, and a worked example of a Kalman update.">
+  <meta property="og:image" content="https://tomy-ksfan.github.io/files/og-card.jpg">
+  <meta property="og:image:alt" content="Kai-Shiang (Tomy) Fan — statistics, machine learning, and Bayesian modeling">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="../../styles.css?v=20261212-twin">
+  <link rel="stylesheet" href="twin.css?v=20261212-twin">
+  <link rel="stylesheet" href="update.css?v=20261212-twin">
+  <script defer src="rounds.js?v=20261212-twin"></script>
+  <script defer src="twin.js?v=20261212-twin"></script>
+  <script defer src="update.js?v=20261212-twin"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <header class="site-header" id="top">
+    <div class="container header-inner">
+      <a class="site-name" href="../../">Tomy Fan</a>
+      <nav aria-label="Primary navigation">
+        <a href="../../#research" aria-current="page">Research</a>
+        <a href="../../#experience">Experience</a>
+        <a href="../../#work">Work</a>
+        <a href="../../#education">Education</a>
+        <a href="../../#notes">Notes</a>
+        <a href="../../#contact">Contact</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main-content" class="container note-page">
+    <article class="note-article twin" aria-labelledby="question">
+      <a class="note-back" href="../../#research"><span aria-hidden="true">←</span> Featured research</a>
+      <header class="note-header">
+        <h1 id="question">How do we make decisions with an imperfect model?</h1>
+        <p class="note-meta">Bayesian digital twins · Simulation study · Research in progress</p>
+        <p class="note-deck">A press reshapes a piece of metal, called a billet, one hit at a time. Before choosing the next hit, we need an estimate of the current shape. The model can be wrong, and each measurement contains noise.</p>
+        <p class="note-deck">In one 30-hit simulation, the predicted shape moved closer to the target. Using the new measurement reduced the estimation error in 16 of the 30 rounds. Getting closer to the target and estimating the shape more accurately are two different goals.</p>
+        <nav class="feature-links" aria-label="In this case study">
+          <a href="#experiment">Explore the run</a>
+          <a href="#plans">Compare plans</a>
+          <a href="#update">Try a Kalman update</a>
+          <a href="#method">Research decisions</a>
+        </nav>
+      </header>
+
+      <div class="note-body">
+        <section id="experiment" aria-labelledby="run-title">
+          <h2 id="run-title">Follow the shape through 30 hits</h2>
+          <p>The digital twin predicts how the metal will deform after each hit. It then uses a simulated measurement to update that prediction. The teal surface shows the updated estimate. The dashed outline marks the target.</p>
+          <div class="run-controls" hidden>
+            <div class="round-head">
+              <label for="round">Round <strong id="round-number">3</strong> of 30</label>
+              <div class="steps">
+                <button id="previous" type="button">Previous</button>
+                <button id="play" type="button">Play</button>
+                <button id="next" type="button">Next</button>
+              </div>
+            </div>
+            <input type="range" id="round" min="1" max="30" value="3" step="1">
+          </div>
+          <figure class="shape">
+            <div class="billet-view">
+              <img id="billet" src="surfaces/03.webp" width="1080" height="480" alt="Estimated billet after hit 3, still shorter and thicker than the rectangular target.">
+              <img id="target" src="surfaces/target.svg" width="1080" height="480" alt="Dashed outline of the rectangular target envelope.">
+            </div>
+            <figcaption class="fine">
+              <span id="frame-caption">Estimated surface after hit 3</span>
+              <label hidden><input type="checkbox" id="overlay" checked> Show target outline</label>
+            </figcaption>
+          </figure>
+          <p id="frame-error" class="fine" hidden>Surface unavailable. The recorded errors for this round are shown below.</p>
+
+          <div class="trace-panel" hidden>
+            <div class="trace-head">
+              <label for="metric">Compare rounds</label>
+              <select id="metric">
+                <option value="estimate">Surface error (mm)</option>
+                <option value="target">Target error (mm²)</option>
+                <option value="nis">NIS per dimension</option>
+              </select>
+            </div>
+            <div id="readout" class="fine" aria-live="polite" aria-atomic="true"></div>
+            <svg id="history" height="196" width="100%" role="img" aria-labelledby="chart-title chart-desc">
+              <title id="chart-title">Error by round</title>
+              <desc id="chart-desc"></desc>
+              <g id="plot"></g>
+            </svg>
+            <p id="metric-note" class="fine"></p>
+          </div>
+          <div id="static-run">
+            <table class="note-table">
+              <caption>Surface RMSE against simulated truth and predicted first-hit target MSE</caption>
+              <thead><tr><th scope="col">Round</th><th scope="col">Before (mm)</th><th scope="col">After (mm)</th><th scope="col">Target (mm²)</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">1</th><td>0.07551</td><td>0.04418</td><td>638.20</td></tr>
+                <tr><th scope="row">3</th><td>0.06347</td><td>0.07432</td><td>485.77</td></tr>
+                <tr><th scope="row">30</th><td>0.08408</td><td>0.08480</td><td>2.97</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="takeaway">At the first hit, the update reduced the surface error from 0.0755 to 0.0442 mm. At the last hit, it went up slightly, from 0.0841 to 0.0848 mm. Over the same run, the predicted first-hit error relative to the target fell from 638.20 to 2.97 mm².</p>
+          <details class="note-detail">
+            <summary>Why do the two errors have different units?</summary>
+            <p>To check the state estimate, I compare 1,024 corresponding surface points with their simulated true positions. The root mean squared distance (RMSE) is in millimeters. The filter does not get to see these clean positions.</p>
+            <p>For planning, the model compares the predicted surface after the proposed first hit with a rectangular target. It averages squared coordinate differences after matching points and then averages over six possible starting shapes. This mean squared error (MSE) is in square millimeters. It describes a forecast made before the hit.</p>
+          </details>
+        </section>
+
+        <section id="plans" aria-labelledby="plan-title">
+          <h2 id="plan-title">Which plan would you choose?</h2>
+          <p>Each plan looks four hits ahead. The search keeps the four plans closest to the target after hit four. Since the controller carries out just the first hit before planning again, the next shape matters too.</p>
+          <p>The recorded run gave 30% of the score to the first hit and 70% to the fourth. In round 3, that choice favored plan 2 over plan 1. At 40% on the first hit, plan 4 would win instead.</p>
+          <div class="plan-controls" hidden>
+            <div class="round-head">
+              <label for="plan-round">Round <strong id="plan-number">3</strong> of 30</label>
+              <button class="text-action" type="button" id="restore">Reset example</button>
+            </div>
+            <input id="plan-round" type="range" min="1" max="30" step="1" value="3">
+            <div class="weight-head">
+              <label for="weight">First hit <strong id="first-weight">30%</strong></label>
+              <span>Fourth hit <strong id="last-weight">70%</strong></span>
+            </div>
+            <input id="weight" type="range" min="0" max="100" step="1" value="30" aria-label="Weight on first-hit error">
+          </div>
+          <table class="note-table plan-table">
+            <caption id="plan-caption">Round 3 · Predicted target MSE and weighted score (mm²). Lower is better.</caption>
+            <thead><tr><th scope="col">Plan</th><th scope="col">First hit</th><th scope="col">Fourth hit</th><th scope="col">Score</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">1</th><td>495.1170</td><td>268.9487</td><td>336.7992</td></tr>
+              <tr class="chosen"><th scope="row">2 <span>Best</span></th><td>485.7693</td><td>271.3654</td><td>335.6865</td></tr>
+              <tr><th scope="row">3</th><td>479.1070</td><td>284.8064</td><td>343.0966</td></tr>
+              <tr><th scope="row">4</th><td>453.3981</td><td>290.7457</td><td>339.5414</td></tr>
+            </tbody>
+          </table>
+          <p id="winner" aria-live="polite" aria-atomic="true">At 30% first-hit weight, plan 2 has the lowest score. The controller selected plan 2 in round 3.</p>
+          <p class="fine">Both sections show the same round. Changing the weight only rescores the four saved plans. It cannot tell us how a different choice would have changed later rounds.</p>
+          <details class="note-detail">
+            <summary>How the controller chose the next hit</summary>
+            <p>The controller used model predictive control (MPC). At each round, an optimizer called CMA-ES sampled four-hit plans and refined its search using their fourth-hit scores. To compare plans, the controller propagated six possible starting shapes without simulating future measurement updates. Plans 1 through 4 are ordered by that error within each round. The score is <i>w</i> × first-hit MSE + (1 − <i>w</i>) × fourth-hit MSE. Calculations use the unrounded values.</p>
+            <p>At the recorded weight, the winner differed from plan 1 in 16 rounds. This counts changes in the ranking, a separate question from whether a measurement improved the estimate. We would need new runs to compare the outcomes of different policies.</p>
+          </details>
+        </section>
+
+        <section id="update" aria-labelledby="tu-heading">
+          <h2 id="tu-heading">How much should one measurement change the estimate?</h2>
+          <p>Suppose the twin predicts a radius of 20 mm at one cross-section of the billet. A sensor gives a different reading. This teaching example holds the predicted radius fixed and lets the uncertainty grow between measurements. The numbers are illustrative and independent of the recorded run.</p>
+
+          <div class="tu-controls" hidden>
+            <div>
+              <label for="tu-steps">Steps since last reading</label>
+              <span id="tu-steps-value">4</span>
+              <input type="range" id="tu-steps" min="1" max="12" step="1" value="4">
+            </div>
+            <div>
+              <label for="tu-noise">Sensor noise SD</label>
+              <span id="tu-noise-value">0.5 mm</span>
+              <input type="range" id="tu-noise" min="0.1" max="1.8" step="0.1" value="0.5">
+            </div>
+            <div>
+              <label for="tu-reading">Measured radius</label>
+              <span id="tu-reading-value">21.2 mm</span>
+              <input type="range" id="tu-reading" min="18" max="22" step="0.1" value="21.2">
+            </div>
+          </div>
+          <figure class="tu-figure">
+            <svg width="100%" height="211" role="img" aria-labelledby="tu-chart-title tu-chart-desc">
+              <title id="tu-chart-title">Radius estimates in millimeters</title>
+              <desc id="tu-chart-desc">The forecast is 20.00 ± 0.50 mm. The measurement is 21.20 ± 0.50 mm. The updated estimate is 20.60 ± 0.35 mm. Each interval extends one standard deviation on either side.</desc>
+              <defs>
+                <marker id="tu-end" viewBox="0 0 4 14" refX="2" refY="7" markerUnits="userSpaceOnUse" markerWidth="4" markerHeight="14">
+                  <path d="M2 0V14" stroke="currentColor" stroke-width="1.5"/>
+                </marker>
+              </defs>
+              <g class="tu-track tu-forecast" transform="translate(0 18)">
+                <text>Forecast</text>
+                <text class="tu-stat" x="100%" text-anchor="end">20.00 ± 0.50 mm</text>
+                <line class="tu-guide" x1="0%" x2="100%" y1="22" y2="22"/>
+                <line class="tu-range" x1="43.75%" x2="56.25%" y1="22" y2="22"/>
+                <circle class="tu-center" cx="50%" cy="22" r="5"/>
+              </g>
+              <g class="tu-track tu-measure" transform="translate(0 78)">
+                <text>Measurement</text>
+                <text class="tu-stat" x="100%" text-anchor="end">21.20 ± 0.50 mm</text>
+                <line class="tu-guide" x1="0%" x2="100%" y1="22" y2="22"/>
+                <line class="tu-range" x1="58.75%" x2="71.25%" y1="22" y2="22"/>
+                <rect class="tu-center" x="65%" y="17" width="10" height="10" transform="translate(-5 0)"/>
+              </g>
+              <g class="tu-track tu-estimate" transform="translate(0 138)">
+                <text>Updated estimate</text>
+                <text class="tu-stat" x="100%" text-anchor="end">20.60 ± 0.35 mm</text>
+                <line class="tu-guide" x1="0%" x2="100%" y1="22" y2="22"/>
+                <line class="tu-range" x1="53.08058%" x2="61.91942%" y1="22" y2="22"/>
+                <circle class="tu-center" cx="57.5%" cy="22" r="5"/>
+              </g>
+              <g class="tu-axis" transform="translate(0 196)" text-anchor="middle">
+                <text x="0%" text-anchor="start">16</text>
+                <text x="25%">18</text>
+                <text x="50%">20</text>
+                <text x="75%">22</text>
+                <text x="100%" text-anchor="end">24</text>
+              </g>
+            </svg>
+            <figcaption class="fine">Each bar spans one standard deviation (SD) on either side of its center. The middle bar uses the assumed sensor noise.</figcaption>
+          </figure>
+          <div class="tu-result">
+            <p id="tu-outcome" aria-live="polite" aria-atomic="true">After 4 steps, the sensor reading and forecast have equal weight. The Kalman gain is 0.50, so the updated radius is 20.60 mm.</p>
+            <button type="button" id="tu-reset" hidden>Reset</button>
+          </div>
+          <details class="note-detail">
+            <summary>How the update works</summary>
+            <p>In this one-dimensional Gaussian model, the initial standard deviation is 0.30 mm. Each step adds an independent model error with mean zero and standard deviation 0.20 mm. After <i>k</i> steps, the forecast variance is <i>P</i> = 0.30² + <i>k</i> × 0.20² in mm².</p>
+            <p>For a reading <i>y</i> with independent noise of variance <i>R</i>, the Kalman gain is <i>K</i> = <i>P</i> / (<i>P</i> + <i>R</i>). The updated radius is 20 + <i>K</i>(<i>y</i> − 20) in mm, and its variance is (1 − <i>K</i>)<i>P</i>. A noisier sensor reduces the gain. More steps between readings increase it.</p>
+          </details>
+        </section>
+
+        <section id="method" aria-labelledby="method-title">
+          <h2 id="method-title">Which shape errors should the twin track?</h2>
+          <p>The forging model represents the billet with 960 cross-sections. Each has an axial position and 512 radii. Predicting the shape takes 492,480 coordinates. Storing a covariance for every pair would take more than 240 billion entries.</p>
+          <p>We kept the full shape for prediction and tracked uncertainty in 52 patterns of deformation. Each pattern represents a way the shape can change, such as flattening or stretching. A 52 × 52 covariance describes how uncertain those changes are and how they vary together.</p>
+          <details class="note-detail">
+            <summary>How the 52 patterns were chosen</summary>
+            <p>The basis started with 20 geometric patterns. After five pilot hits, the parts of the model responses that these patterns missed supplied five axial and 15 radial patterns. A separate set of perturbed pilot simulations supplied 12 more radial patterns. The basis stayed fixed during the recorded run.</p>
+            <p>Six planning members can span at most five independent directions around their mean. The filter therefore keeps its covariance separately. For the executed hit, the slab model predicts the full shape and estimates how small changes in the 52 directions propagate. A Kalman update then corrects the estimate using noisy measurements.</p>
+          </details>
+          <details class="note-detail">
+            <summary>Can an overall uncertainty check hide a local problem?</summary>
+            <p>The innovation is the difference between the measurement and its forecast. Normalized innovation squared (NIS) compares that difference with its predicted covariance. Dividing by the number of dimensions gives a reference value of one under a correctly specified model.</p>
+            <p>Across the 30 rounds, the average was 1.003 over all 492,480 coordinates and 2.338 within the 52 retained directions. The full average can obscure larger discrepancies in the small set of directions the filter tracks. I would check those directions on independent runs before relying on the uncertainty estimate.</p>
+          </details>
+          <p class="limits">The twin and the simulated process both used the same nonlinear slab model. The simulation measured every state coordinate with independent noise of standard deviation 1 mm. A physical scanner may see only part of the surface, and real metal may deform differently.</p>
+        </section>
+      </div>
+
+      <aside class="note-sources" aria-labelledby="sources-title">
+        <h2 id="sources-title">Data and scope</h2>
+        <p>The November 2, 2026 record covers one simulated trajectory toward a rectangular target. After each update, the controller constructed six possible starting shapes for the next round. The later version that carries the same six members across rounds is outside this comparison.</p>
+        <p>The plots use the saved surface meshes and scores. The downloadable table contains all 30 rounds, including the 120 shortlisted plans. The Kalman example uses separate illustrative values.</p>
+        <p><a href="rounds.csv" download>Download the 30-round results (CSV)</a></p>
+      </aside>
+      <p class="note-end"><a href="../../#research"><span aria-hidden="true">←</span> Back to featured research</a></p>
+    </article>
+  </main>
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>© 2026 Kai-Shiang (Tomy) Fan</p>
+      <a href="#top">Back to top</a>
+    </div>
+  </footer>
+</body>
+</html>

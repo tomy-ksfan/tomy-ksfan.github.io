@@ -1,0 +1,113 @@
+.twin { font-variant-numeric: tabular-nums; }
+.twin [hidden] { display: none; }
+.twin h1, .twin h2 { text-wrap: balance; }
+.twin .note-deck + .note-deck { margin-top: 12px; }
+.twin .feature-links { margin-top: 20px; }
+.twin .note-body section { padding-top: 28px; border-top: 1px solid var(--line); }
+.twin .note-body h2 { font-size: 23px; }
+.twin .note-detail { border: 0; margin-top: 18px; padding: 0; }
+.twin .note-detail + .note-detail { margin-top: 10px; }
+.twin .note-detail p { font-size: 16px; }
+.twin .note-body .fine { font-size: 14px; line-height: 1.6; color: var(--muted); }
+.twin .takeaway, .twin .limits { margin-top: 20px; }
+.twin :is(input, select, button):focus-visible { outline: 3px solid #23788a; outline-offset: 3px; }
+.twin input { accent-color: var(--accent); }
+.twin input[type="range"] { width: 100%; height: 36px; display: block; margin: 0; cursor: pointer; }
+.twin button, .twin select {
+  font: inherit;
+  font-size: 14px;
+  background: var(--white);
+  border: 1px solid #99acb1;
+  border-radius: 4px;
+  min-height: 37px;
+  color: var(--accent);
+  padding: 4px 12px;
+  cursor: pointer;
+}
+.twin button:not(:disabled):hover { background: #edf5f5; }
+.twin button:disabled { cursor: default; border-color: var(--line); color: #67747a; }
+.twin button.text-action { border: none; text-decoration: underline; text-underline-offset: 4px; padding-inline: 2px; }
+.run-controls, .plan-controls { margin-top: 20px; }
+.round-head, .trace-head, .weight-head, .shape figcaption {
+  display: flex;
+  gap: 6px 14px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  font-size: 15px;
+}
+.round-head strong, .weight-head strong { font-weight: 600; color: var(--accent); }
+.steps { display: flex; gap: 8px; }
+#play { min-width: 72px; color: var(--white); border-color: var(--accent); background: var(--accent); }
+#play:hover { background: #214852; }
+.shape { margin: 0; }
+.shape .billet-view { width: min(100%, 540px); margin: 0 auto; }
+.shape figcaption { padding: 6px 0 14px; border-bottom: 1px solid var(--line); }
+.shape label { display: inline-flex; gap: 8px; align-items: center; min-height: 30px; cursor: pointer; }
+.shape input { margin: 0; width: 16px; height: 16px; }
+.trace-panel { padding-top: 16px; }
+.trace-head { font-size: 16px; font-weight: 500; }
+#metric { color: var(--text); font-weight: 400; max-width: 100%; }
+#readout { display: flex; gap: 5px 24px; align-items: center; flex-wrap: wrap; margin: 14px 0 6px; }
+#readout strong { color: var(--text); font-weight: 500; }
+#readout > span::before {
+  content: "";
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 7px;
+}
+#readout .comparison::before { border: 2px solid #a45125; }
+#readout .primary::before { background: var(--accent); border-radius: 50%; }
+#history { cursor: crosshair; display: block; overflow: visible; }
+#history text { fill: var(--muted); font: 13px var(--sans); }
+#history .gridline { stroke: var(--line); }
+#history .cursor-line { stroke: #62797f; stroke-width: 1.4; }
+#history .reference { stroke: #435662; stroke-dasharray: 5 4; }
+#history polyline { fill: none; stroke-width: 2; stroke-linejoin: round; }
+#history .comparison { stroke: #a45125; }
+#history polyline.comparison { stroke-dasharray: 5 4; }
+#history rect { fill: white; stroke-width: 1.6; }
+#history polyline.primary { stroke: var(--accent); }
+#history circle { fill: var(--accent); stroke: white; stroke-width: 0.9; }
+.weight-head { margin-top: 8px; }
+.twin .note-table { margin-block: 14px; table-layout: fixed; }
+.twin .note-table caption { font-size: 14px; line-height: 1.6; }
+.twin .note-table th:first-child { padding-left: 8px; }
+.twin .note-table tr > :last-child { padding-right: 8px; }
+.twin .plan-table th:first-child { width: 19%; }
+.twin .plan-table .chosen > * { color: #1a4851; font-weight: 600; background: #e5f0f0; }
+.twin .plan-table .chosen span { font-weight: 500; font-size: 13px; margin-left: 8px; }
+@media (max-width: 570px) {
+  .twin .note-header { margin-bottom: 22px; }
+  .twin .feature-links { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
+  .twin .feature-links a { min-height: 40px; display: flex; align-items: center; }
+  .twin .note-body section { padding-top: 22px; }
+  .twin .note-body h2 { font-size: 21px; }
+  .run-controls .round-head { gap: 6px; }
+  .steps { gap: 5px; }
+  .steps button { padding-inline: 7px; min-width: 50px; }
+  #play { min-width: 59px; }
+  .shape figcaption { justify-content: center; gap: 0; flex-direction: column; }
+  #readout { display: grid; grid-template-columns: 1fr 1fr; gap: 3px 12px; }
+  #readout > strong { grid-column: 1 / -1; }
+  #readout span strong { display: block; padding-left: 17px; }
+  .trace-head { font-size: 14px; gap: 6px; }
+  #metric { padding-inline: 5px; }
+  .twin .note-table { font-size: 13px; }
+  .twin .note-table tr > * { padding: 8px 2px; }
+  .twin .note-table th:first-child { padding-left: 4px; }
+  .twin .note-table tr > :last-child { padding-right: 4px; }
+  .twin .plan-table .chosen span { margin-left: 2px; font-size: 12px; }
+}
+@media (max-width: 370px) {
+  .note-page { padding-inline: 16px; }
+  .twin .note-table { font-size: 12px; }
+  .twin .feature-links { font-size: 13px; }
+  .steps button { font-size: 13px; padding-inline: 5px; min-width: 42px; }
+  #play { min-width: 50px; }
+}
+@media (pointer: coarse) {
+  .twin input[type="range"], .twin select, .twin button { min-height: 44px; }
+  .shape label { min-height: 44px; }
+}
