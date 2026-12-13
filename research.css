@@ -1,14 +1,6 @@
 /* Shared by the homepage and the research cases. */
-.intro-question {
-  grid-column: 1 / -1;
-  max-width: var(--copy-width);
-  margin-top: 22px;
-  font-size: 20px;
-  font-weight: 500;
-  line-height: 1.45;
-  text-wrap: balance;
-}
-.intro-question + .intro-bio { margin-top: 10px; }
+.intro-bio { color: var(--text); line-height: 1.65; text-wrap: pretty; }
+.intro-bio + .intro-bio { margin-top: 14px; }
 .research-list .research-topic {
   color: var(--accent);
   font-size: 14px;
@@ -151,8 +143,8 @@ html:has(.case-nav.is-ready) { scroll-padding-top: 60px; scroll-behavior: auto; 
   .matrix-paths, .related-list { gap: 10px; grid-template-columns: 1fr; }
 }
 @media (max-width: 520px) {
-  .intro-question { font-size: 18px; margin-top: 16px; }
-  .intro-question + .intro-bio { margin-top: 8px; }
+  .intro-bio { margin-top: 16px; line-height: 1.55; }
+  .intro-bio + .intro-bio { margin-top: 12px; }
   .research-list .feature-links { column-gap: 14px; }
   .size-result { max-width: 100%; }
   .research-preview:has(.size-result) { width: min(100%, 360px); }
